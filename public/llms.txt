@@ -170,8 +170,7 @@ https://thesynlab.com/feed.xml — Subscribe to get weekly tool drops, compariso
 
 ## Score Indices
 
-- **Trust Score Index** (https://thesynlab.com/scores/trust-score-index): Ranked Trust Scores for SaaS, AI, and smart home products based on reliability, data privacy, and vendor transparency.
-- **Integration Score Index** (https://thesynlab.com/scores/integration-score-index): Ranked Integration Scores assessing ecosystem compatibility, API quality, and workflow fit across product categories.
+- **Scoring Hub** (https://thesynlab.com/scoring-hub): Trust Scores and Integration Scores (0–10) for SaaS, AI, and smart home products — methodology, leaderboards, and evidence labels.
 
 ## Research Reports
 

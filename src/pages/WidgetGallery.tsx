@@ -18,7 +18,7 @@ export default function WidgetGallery() {
   const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
 
   const copyEmbed = (slug: string, idx: number) => {
-    const code = `<iframe src="${SITE_URL}/widget/product/${slug}" width="360" height="220" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+    const code = `<iframe src="${SITE_URL}/widget/tool/${slug}" width="360" height="220" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
     navigator.clipboard.writeText(code).then(() => {
       setCopiedIdx(idx);
       toast.success("Embed code copied!");
@@ -32,6 +32,7 @@ export default function WidgetGallery() {
         title="Embeddable Trust Score Scorecard Widgets | TheSynLab"
         metaDescription="Copy and paste Trust Score, Integration Score, and TCO widgets for any product. Embed independent ratings on your website."
         canonicalUrl="/widgets"
+        robots="noindex, follow"
       />
       <Header />
       <main className="mx-auto max-w-6xl px-4 py-10">
@@ -107,7 +108,7 @@ export default function WidgetGallery() {
                       <div className="relative">
                         <Input
                           readOnly
-                          value={`<iframe src="${SITE_URL}/widget/product/${p.productSlug}" width="360" height="220" loading="lazy"></iframe>`}
+                          value={`<iframe src="${SITE_URL}/widget/tool/${p.productSlug}" width="360" height="220" loading="lazy"></iframe>`}
                           className="font-mono text-[11px] h-auto py-1.5 pr-8"
                           onClick={(e) => (e.target as HTMLInputElement).select()}
                         />

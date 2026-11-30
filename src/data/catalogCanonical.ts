@@ -57,6 +57,10 @@ export const GHOST_SLUG_REDIRECTS: Readonly<Record<string, string>> = {
   sketch: "/products/figma",
   "adobe-express": "/products/canva",
   pixlr: "/tool/photopea",
+  // SaaS-tool ghost alts (referenced in saasTools alternativeSlugs)
+  tactical: "/tool/taskade",
+  tiptap: "/tool/relume-io",
+  wonsulting: "/tool/enhancecv",
   // Dev / PM
   gitlab: "/products/github",
   bitbucket: "/products/github",

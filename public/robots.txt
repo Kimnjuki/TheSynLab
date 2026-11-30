@@ -53,6 +53,8 @@ Disallow: /tools/vendor-risk-checker
 Disallow: /tools/workflow-blueprint
 Disallow: /tools/compare
 Disallow: /tools/compatibility-checker
+Disallow: /tools/quiz
+Disallow: /tools/vendor-risk
 Disallow: /category/
 Disallow: /wp-admin/
 Disallow: /wp-login.php

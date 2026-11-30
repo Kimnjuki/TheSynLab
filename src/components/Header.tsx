@@ -15,7 +15,7 @@ import { useEmailVerification } from "@/hooks/useEmailVerification";
 type NavLink = {
   name: string;
   href: string;
-  items?: { name: string; href: string }[];
+  items?: { name: string; href: string; rel?: string }[];
 };
 
 const navLinks: NavLink[] = [
@@ -47,7 +47,7 @@ const navLinks: NavLink[] = [
     items: [
       { name: "Stack Quiz", href: "/stack-quiz" },
       { name: "AI Stack Architect", href: "/ai/stack-architect" },
-      { name: "My Stack", href: "/my-stack" },
+      { name: "My Stack", href: "/my-stack", rel: "nofollow" },
       { name: "Workflow Blueprints", href: "/workflows" },
     ],
   },
@@ -168,6 +168,7 @@ const Header = () => {
                           <Link
                             key={item.name}
                             to={item.href}
+                            rel={item.rel}
                             className="block px-4 py-2.5 text-sm text-foreground/70 hover:text-foreground hover:bg-muted rounded-lg transition-colors"
                           >
                             {item.name}
@@ -253,6 +254,7 @@ const Header = () => {
                           <Link
                             key={item.name}
                             to={item.href}
+                            rel={"rel" in item ? item.rel : undefined}
                             onClick={() => setMobileMenuOpen(false)}
                             className={cn(
                               "flex items-center justify-between px-6 py-3 text-sm transition-colors",

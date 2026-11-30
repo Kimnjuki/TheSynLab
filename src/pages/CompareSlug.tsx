@@ -12,16 +12,10 @@ export default function CompareSlug() {
     slug: slug ?? "",
   });
 
-  // Loading — do not emit a thin "Product A vs Product B" shell (soft 404).
+  // Loading — do NOT set noindex (Googlebot may snapshot this while Convex loads).
   if (data === undefined) {
     return (
       <div className="min-h-screen flex flex-col">
-        <MetaTags
-          title="Loading comparison… | TheSynLab"
-          description="Loading comparison article."
-          canonical=""
-          noindex
-        />
         <Header />
         <main className="container mx-auto px-4 py-12 flex-1">
           <p className="text-muted-foreground">Loading comparison…</p>

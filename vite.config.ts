@@ -73,8 +73,7 @@ const staticRoutes = [
   "/how-we-make-money",
   "/ad-compliance",
   "/vendor-program",
-  "/scores/trust-score-index",
-  "/scores/integration-score-index",
+  // /scores/*-index consolidated into /scoring-hub (nginx 301) — do not prerender.
   "/ai/stack-architect",
 ];
 
@@ -118,6 +117,10 @@ const CANONICAL_ALIASES: Record<string, string> = {
 /** Thin /products/:slug/alternatives templates — keep crawlable for noindex, drop from sitemap. */
 const isProductAlternativesRoute = (route: string) =>
   /^\/products\/[^/]+\/alternatives$/.test(route);
+
+/** Legacy /products/:a-vs-:b duplicates — never sitemap (canonical is /vs/:a-vs-:b). */
+const isProductVsRoute = (route: string) =>
+  /^\/products\/[^/]+-vs-[^/]+$/.test(route);
 
 /** Bare directory stubs that 301 in nginx — never sitemap / never prerender as destinations. */
 const STUB_REDIRECTS: Record<string, string> = {
@@ -259,16 +262,35 @@ const assertHyphenOnlyRoutes = () => {
 assertHyphenOnlyRoutes();
 
 const buildSitemapXml = () => {
-  // Exclude noindex routes, product alternatives (thin templates), and every route
-  // that is itself a permanent redirect (alias / underscore / directory stub).
+  // Exclude noindex routes, thin product alts, legacy products-vs duplicates,
+  // and every route that is itself a permanent redirect (alias / stub).
+  // GSC "Discovered – not indexed" was dominated by sitemap bloat from
+  // /products/*-vs-* + /products/*/alternatives stealing crawl budget from
+  // real product/tool/blog URLs.
   const sitemapRoutes = prerenderRoutes.filter(
     (r) =>
       !NOINDEX_ROUTES.has(r) &&
       !isProductAlternativesRoute(r) &&
+      !isProductVsRoute(r) &&
       !Object.keys(CANONICAL_ALIASES).includes(r) &&
       !LEGACY_URL_REDIRECTS[r] &&
       !STUB_REDIRECTS[r]
   );
+
+  // Hard fail if junk slips back into the sitemap (keeps GSC discovery clean).
+  const sitemapOffenders = sitemapRoutes.filter(
+    (r) =>
+      isProductVsRoute(r) ||
+      isProductAlternativesRoute(r) ||
+      NOINDEX_ROUTES.has(r) ||
+      r === "/my-stack" ||
+      r.startsWith("/widget/")
+  );
+  if (sitemapOffenders.length > 0) {
+    throw new Error(
+      `[seo-guard] Sitemap must not include noindex/duplicate routes:\n  ${sitemapOffenders.join("\n  ")}`
+    );
+  }
 
   const today = new Date().toISOString().slice(0, 10);
   const urls = sitemapRoutes
@@ -478,14 +500,6 @@ const staticMetaByRoute: Record<string, { title: string; description: string }> 
   "/vendor-program": {
     title: "Vendor Program | TheSynLab",
     description: "Showcase verified TheSynLab Trust and Integration Scores. Vendor program for SaaS and hardware companies.",
-  },
-  "/scores/trust-score-index": {
-    title: "Trust Score Index (0–10) | TheSynLab",
-    description: "Ranked Trust Scores for SaaS, AI, and smart home products based on reliability, data privacy, and vendor transparency.",
-  },
-  "/scores/integration-score-index": {
-    title: "Integration Score Index (0–10) | TheSynLab",
-    description: "Ranked Integration Scores assessing ecosystem compatibility, API quality, and workflow fit across product categories.",
   },
   "/ai/stack-architect": {
     title: "AI Stack Architect | TheSynLab",
@@ -1410,7 +1424,7 @@ ${entries}
 <span>Integration: <b>${p.integrationScore}/10</b></span>
 ${tcoStr ? '<span>TCO: <b>$${tcoStr}</b></span>' : ''}
 </div>
-<pre style="background:#f8fafc;padding:.5rem;border-radius:6px;font-size:.7rem;overflow:auto">&lt;iframe src="https://thesynlab.com/widget/product/${slug}"
+<pre style="background:#f8fafc;padding:.5rem;border-radius:6px;font-size:.7rem;overflow:auto">&lt;iframe src="https://thesynlab.com/widget/tool/${slug}"
 width="360" height="220" loading="lazy"
 referrerpolicy="strict-origin-when-cross-origin"&gt;&lt;/iframe&gt;</pre>
 <p style="font-size:.75rem;color:#666;margin-top:.5rem">Click the product page to customize colors and options.</p>
@@ -1500,7 +1514,7 @@ ${widgetCards}
 <li><a href="/hub/intelligent-home"><b>Intelligent Home</b></a> — Smart home hubs, voice assistants, sensors</li>
 <li><a href="/hub/hybrid-office"><b>Hybrid Office</b></a> — Collaboration, video conferencing, remote-work tools</li>
 </ul>
-<p><a href="/tools/compare">Compare products side-by-side →</a> &nbsp;·&nbsp; <a href="/stack-builder">Build your stack →</a></p>
+<p><a href="/compare">Compare products side-by-side →</a> &nbsp;·&nbsp; <a href="/stack-builder">Build your stack →</a></p>
 </main>`;
   }
 
@@ -1896,7 +1910,7 @@ ${faqHtml}
 <p><a href="/products/${product.productSlug}/alternatives">View all ${escapeHtml(product.productName)} alternatives →</a></p>
 <h2>Trust Score &amp; Integration Methodology</h2>
 <p>TheSynLab Trust Score evaluates privacy, security, vendor reputation, data practices, and ethical AI transparency. Our Integration Score measures API documentation quality, native integrations, automation platform support, cross-platform availability, and developer community strength. All scores are independently calculated and regularly reviewed.</p>
-<p><a href="/tools/compare">Compare ${escapeHtml(product.productName)} with alternatives in TheSynLab Decision Studio →</a></p>
+<p><a href="/compare">Compare ${escapeHtml(product.productName)} with alternatives in TheSynLab Decision Studio →</a></p>
 </main>`;
     }
   }
@@ -1949,7 +1963,7 @@ ${faqHtml}
 <ul>${conItems}</ul>
 <h2>The alternatives, ranked</h2>
 <ul style="list-style:none;padding:0">${prodAltItems}</ul>
-<p><a href="/tools/compare">Use the comparison tool →</a> to compare up to 4 products side-by-side, or read the <a href="/products/${product.productSlug}">full ${escapeHtml(product.productName)} review</a>.</p>
+<p><a href="/compare">Use the comparison tool →</a> to compare up to 4 products side-by-side, or read the <a href="/products/${product.productSlug}">full ${escapeHtml(product.productName)} review</a>.</p>
 </main>`;
     }
   }
@@ -2007,7 +2021,7 @@ ${proConsBlock(productB, "b")}
 <ul>${productB.bestFor.slice(0, 4).map((x) => `<li>${escapeHtml(x)}</li>`).join("")}</ul>
 <h2>Full Reviews &amp; Next Steps</h2>
 <p><a href="/products/${productA.productSlug}">Read our full ${aName} review →</a> · <a href="/products/${productB.productSlug}">Read our full ${bName} review →</a></p>
-<p><a href="/tools/compare">Compare these tools side-by-side in TheSynLab Decision Studio →</a></p>
+<p><a href="/compare">Compare these tools side-by-side in TheSynLab Decision Studio →</a></p>
 </main>`;
     }
   }
@@ -2095,7 +2109,7 @@ ${proConsBlock(productB, "b")}
 ${relatedHtml.slice(0, 6).join("\n")}
 </ul>
 
-<p><a href="/tools/compare">Model this comparison in TheSynLab Decision Studio →</a></p>
+<p><a href="/compare">Model this comparison in TheSynLab Decision Studio →</a></p>
 </main>`;
     }
   }
@@ -2117,7 +2131,7 @@ ${relatedHtml.slice(0, 6).join("\n")}
 <p>${escapeHtml(hub.description)}</p>
 <h2>Reviewed Products</h2>
 <ul>${prodList}</ul>
-<p><a href="/products">Browse all products →</a> · <a href="/tools/compare">Compare products →</a></p>
+<p><a href="/products">Browse all products →</a> · <a href="/compare">Compare products →</a></p>
 </main>`;
     }
   }
@@ -2155,7 +2169,7 @@ ${relatedHtml.slice(0, 6).join("\n")}
 </ul>
 <h2>Independence, updates &amp; corrections</h2>
 <p style="line-height:1.7">TheSynLab is affiliate-funded and never score-influenced: commission levels per vendor are not part of any formula. Factual errors are corrected and dated. Vendors have a right-of-reply before publication of material claims. See our <a href="/how-we-make-money">How We Make Money</a>, <a href="/editorial">Editorial Policy</a>, and <a href="/disclosure">Affiliate Disclosure</a> for the full policies.</p>
-<p style="margin-top:1.5rem"><a href="/scoring-hub">Open the Scoring Hub →</a> · <a href="/scores/trust-score-index">Trust Score Index →</a> · <a href="/scores/integration-score-index">Integration Score Index →</a></p>
+<p style="margin-top:1.5rem"><a href="/scoring-hub">Open the Scoring Hub →</a> · <a href="/methodology">Methodology →</a></p>
 </main>`;
   }
 
@@ -2180,16 +2194,6 @@ ${relatedHtml.slice(0, 6).join("\n")}
       name: "Vendor Program",
       summary: "The Vendor Program lets vendors showcase verified Trust & Integration Scores to buyers.",
       body: "TheSynLab\u2019s Vendor Program enables software and hardware vendors to validate their product data, surface official documentation, and display verified Trust and Integration Scores. Vendor relationships never influence our editorial scores, but they do allow us to keep pricing, API, and ecosystem data accurate and current.",
-    },
-    "/scores/trust-score-index": {
-      name: "Trust Score Index",
-      summary: "TheSynLab Trust Scores (0–10) rank products on reliability, data privacy, security, and transparency.",
-      body: "The Trust Score (0–10 on product pages) measures reliability, data privacy, security practices, and vendor transparency. Scores are derived from the published methodology rather than user star ratings alone. Browse the Trust Score Index and read individual reviews for scoring dimensions and evidence labels per product.",
-    },
-    "/scores/integration-score-index": {
-      name: "Integration Score Index",
-      summary: "Integration Scores (0–10) assess ecosystem compatibility, API quality, and workflow fit.",
-      body: "The Integration Score (0–10 on product pages) assesses ecosystem compatibility, API quality, automation depth, and overall workflow fit where those criteria apply. Compare scores across categories in the Integration Score Index and open product pages for criterion-level detail.",
     },
     "/ai/stack-architect": {
       name: "AI Stack Architect",

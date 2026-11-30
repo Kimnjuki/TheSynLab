@@ -65,8 +65,6 @@ const CommunityLeaderboard = lazyWithRetry(() => import("./pages/CommunityLeader
 const StackBuilder = lazyWithRetry(() => import("./pages/StackBuilder"));
 const StackArchitect = lazyWithRetry(() => import("./pages/StackArchitect"));
 const Search = lazyWithRetry(() => import("./pages/Search"));
-const TrustScoreIndex = lazyWithRetry(() => import("./pages/TrustScoreIndex"));
-const IntegrationScoreIndex = lazyWithRetry(() => import("./pages/IntegrationScoreIndex"));
 const ToolsHub = lazyWithRetry(() => import("./pages/ToolsHub"));
 const RoiCalculatorTool = lazyWithRetry(() => import("./pages/RoiCalculatorTool"));
 const CompareSlug = lazyWithRetry(() => import("./pages/CompareSlug"));
@@ -241,8 +239,8 @@ const App = () => (
                   <Route path="/tools/vendor-risk-checker" element={<Navigate to="/vendor-risk-checker" replace />} />
                   <Route path="/search" element={<Search />} />
                   <Route path="/scores" element={<Navigate to="/scoring-hub" replace />} />
-                  <Route path="/scores/trust-score-index" element={<TrustScoreIndex />} />
-                  <Route path="/scores/integration-score-index" element={<IntegrationScoreIndex />} />
+                  <Route path="/scores/trust-score-index" element={<Navigate to="/scoring-hub" replace />} />
+                  <Route path="/scores/integration-score-index" element={<Navigate to="/scoring-hub" replace />} />
                   <Route path="/decision-studio" element={<DecisionStudio />} />
                   <Route path="/workflows" element={<WorkflowsIndex />} />
                   <Route path="/alternatives" element={<AlternativesIndex />} />

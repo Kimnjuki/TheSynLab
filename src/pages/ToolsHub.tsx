@@ -157,7 +157,7 @@ export default function ToolsHub() {
         {viewMode === "grid" ? (
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {filtered.map((tool) => (
-              <Link key={tool.href} to={tool.href}>
+              <Link key={tool.href} to={tool.href} rel={tool.href === "/my-stack" ? "nofollow" : undefined}>
                 <Card className="h-full transition-colors hover:border-primary/50">
                   <CardHeader>
                     <div className="flex items-start justify-between">
@@ -186,7 +186,7 @@ export default function ToolsHub() {
         ) : (
           <div className="space-y-3">
             {filtered.map((tool) => (
-              <Link key={tool.href} to={tool.href}>
+              <Link key={tool.href} to={tool.href} rel={tool.href === "/my-stack" ? "nofollow" : undefined}>
                 <div className="flex items-center gap-4 p-4 rounded-lg border hover:border-primary/50 transition-colors">
                   <div className="h-10 w-10 shrink-0 flex items-center justify-center rounded-lg bg-primary/10 text-primary">
                     {tool.icon}

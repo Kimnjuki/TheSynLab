@@ -62,7 +62,7 @@ export default function StackArchitect() {
                       Stack Quiz
                     </Button>
                   </Link>
-                  <Link to="/my-stack" className="block">
+                  <Link to="/my-stack" rel="nofollow" className="block">
                     <Button variant="outline" className="w-full justify-start gap-2">
                       My Stack
                     </Button>

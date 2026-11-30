@@ -110,8 +110,8 @@ const INTERPRETATION_PATTERNS = [
 ];
 
 const NEED_MATRIX = [
-  { need: "Privacy-sensitive team", signal: "Trust Score + Vendor Risk Profile", href: "/scores/trust-score-index" },
-  { need: "Fast implementation", signal: "Integration Score + setup-complexity notes", href: "/scores/integration-score-index" },
+  { need: "Privacy-sensitive team", signal: "Trust Score + Vendor Risk Profile", href: "/scoring-hub" },
+  { need: "Fast implementation", signal: "Integration Score + setup-complexity notes", href: "/scoring-hub" },
   { need: "Budget-conscious buyer", signal: "3-year TCO model", href: "/tco-calculator" },
   { need: "Multi-tool workflow", signal: "Ecosystem Fit + API depth", href: "/stack-builder" },
   { need: "Enterprise procurement", signal: "Security evidence, SLA, portability, vendor stability", href: "/scoring-hub" },

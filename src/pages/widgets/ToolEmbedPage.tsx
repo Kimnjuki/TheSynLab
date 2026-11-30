@@ -1,3 +1,4 @@
+import { Helmet } from "react-helmet-async";
 import { useParams } from "react-router-dom";
 import { getToolBySlug } from "@/data/saasTools";
 import { Badge } from "@/components/ui/badge";
@@ -18,6 +19,9 @@ export default function ToolEmbedPage() {
   if (!tool) {
     return (
       <div className="p-4 text-center text-sm text-muted-foreground">
+        <Helmet>
+          <meta name="robots" content="noindex, follow" />
+        </Helmet>
         Tool not found. Visit{" "}
         <a
           href={`https://thesynlab.com/tool/${slug}`}
@@ -51,6 +55,10 @@ export default function ToolEmbedPage() {
 
   return (
     <div className="font-sans">
+      <Helmet>
+        <meta name="robots" content="noindex, follow" />
+        <title>{tool.name} Trust Score Widget | TheSynLab</title>
+      </Helmet>
       <Card className="border-2 border-border/50 shadow-none bg-card">
         <CardContent className="p-4">
           {/* Header */}

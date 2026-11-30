@@ -4,7 +4,7 @@ import Footer from "@/components/Footer";
 import { MetaTags } from "@/components/seo/MetaTags";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { STATIC_PRODUCTS } from "@/data/staticProductData";
-import { resolveVsCanonicalPath } from "@/data/vsCanonical";
+import { resolveProductVsRedirect, resolveVsCanonicalPath } from "@/data/vsCanonical";
 
 function findProduct(slug: string) {
   return STATIC_PRODUCTS.find((p) => p.productSlug === slug);
@@ -24,7 +24,13 @@ export default function VsComparisonPage() {
   const prodB = findProduct(bSlug);
   const year = new Date().getFullYear();
 
+  // Ghost / incomplete pairs (nginx may rewrite products-vs → /vs/ first).
+  // Collapse to a live product instead of a noindex soft-404 shell.
   if (!prodA || !prodB) {
+    const fallback = resolveProductVsRedirect(slug) ?? "/compare";
+    if (fallback !== `/vs/${slug}`) {
+      return <Navigate to={fallback} replace />;
+    }
     return (
       <div className="min-h-screen flex flex-col">
         <MetaTags
