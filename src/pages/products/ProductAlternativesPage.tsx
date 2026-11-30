@@ -5,9 +5,11 @@ import { MetaTags } from "@/components/seo/MetaTags";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { STATIC_PRODUCTS } from "@/data/staticProductData";
 import { saasTools } from "@/data/saasTools";
-import { prefersToolCanonical } from "@/data/catalogCanonical";
+import { prefersToolCanonical, resolveGhostSlugPath } from "@/data/catalogCanonical";
 
 function altHref(slug: string) {
+  const ghost = resolveGhostSlugPath(slug);
+  if (ghost) return ghost;
   return STATIC_PRODUCTS.some((p) => p.productSlug === slug)
     ? `/products/${slug}`
     : `/tool/${slug}`;

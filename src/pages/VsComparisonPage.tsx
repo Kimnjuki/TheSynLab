@@ -1,9 +1,10 @@
-import { Link, useParams } from "react-router-dom";
+import { Link, Navigate, useParams } from "react-router-dom";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { MetaTags } from "@/components/seo/MetaTags";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { STATIC_PRODUCTS } from "@/data/staticProductData";
+import { resolveVsCanonicalPath } from "@/data/vsCanonical";
 
 function findProduct(slug: string) {
   return STATIC_PRODUCTS.find((p) => p.productSlug === slug);
@@ -11,6 +12,11 @@ function findProduct(slug: string) {
 
 export default function VsComparisonPage() {
   const { slug = "" } = useParams<{ slug: string }>();
+  const preferred = resolveVsCanonicalPath(slug);
+  if (preferred && preferred !== `/vs/${slug}`) {
+    return <Navigate to={preferred} replace />;
+  }
+
   const parts = slug.split("-vs-");
   const aSlug = parts[0] ?? "";
   const bSlug = parts.slice(1).join("-vs-");
@@ -34,7 +40,7 @@ export default function VsComparisonPage() {
             We do not have a static comparison for <code>{slug}</code>.
           </p>
           <Link to="/compare" className="text-primary hover:underline">
-            뿯↽ Open the comparison tool
+            ← Open the comparison tool
           </Link>
         </main>
         <Footer />

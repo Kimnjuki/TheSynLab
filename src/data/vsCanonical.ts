@@ -3,7 +3,9 @@
  * and nginx reverse-order 301s. Used by SPA redirects from /products/:a-vs-:b.
  */
 
-/** Preferred left→right order for indexable comparison URLs. */
+import { STATIC_PRODUCTS } from "@/data/staticProductData";
+
+/** Preferred left→right order for indexed comparison URLs (seed list). */
 export const VS_CANONICAL_PAIRS: ReadonlyArray<readonly [string, string]> = [
   ["clickup", "todoist"],
   ["clickup", "asana"],
@@ -54,6 +56,23 @@ for (const [a, b] of VS_CANONICAL_PAIRS) {
   canonicalByEitherOrder.set(pairKey(b, a), path);
 }
 
+// Union product↔alternative pairs (both must exist) so SPA redirects match build.
+const staticSlugSet = new Set(STATIC_PRODUCTS.map((p) => p.productSlug));
+for (const product of STATIC_PRODUCTS) {
+  const a = product.productSlug;
+  for (const b of product.alternativeSlugs) {
+    if (!staticSlugSet.has(b) || a === b) continue;
+    const existing =
+      canonicalByEitherOrder.get(pairKey(a, b)) ||
+      canonicalByEitherOrder.get(pairKey(b, a));
+    if (existing) continue;
+    const [left, right] = a <= b ? [a, b] : [b, a];
+    const path = `/vs/${left}-vs-${right}`;
+    canonicalByEitherOrder.set(pairKey(left, right), path);
+    canonicalByEitherOrder.set(pairKey(right, left), path);
+  }
+}
+
 /** Extra GSC orphans → nearest real destination (product or vs). */
 const PRODUCT_VS_FALLBACKS: Record<string, string> = {
   "make-vs-ifttt": "/vs/zapier-vs-make",
@@ -61,15 +80,15 @@ const PRODUCT_VS_FALLBACKS: Record<string, string> = {
   "github-vs-gitlab": "/products/github",
   "prowritingaid-vs-languagetool": "/vs/prowritingaid-vs-grammarly",
   "canva-vs-adobe-express": "/products/canva",
-  "hubspot-vs-salesforce": "/products",
-  "canva-vs-figma": "/products/canva",
-  "make-vs-n8n": "/vs/zapier-vs-make",
+  "hubspot-vs-salesforce": "/vs/hubspot-vs-salesforce",
+  "canva-vs-figma": "/vs/canva-vs-figma",
+  "make-vs-n8n": "/vs/make-vs-n8n",
   "canva-vs-photopea": "/products/canva",
   "teams-vs-mattermost": "/vs/slack-vs-teams",
   "grammarly-vs-hemingway": "/vs/prowritingaid-vs-grammarly",
   "discord-vs-guilded": "/vs/slack-vs-discord",
   "notion-vs-obsidian": "/vs/asana-vs-notion",
-  "hubspot-vs-zoho": "/products",
+  "hubspot-vs-zoho": "/products/hubspot",
   "grammarly-vs-prowritingaid": "/vs/prowritingaid-vs-grammarly",
 };
 
@@ -90,9 +109,30 @@ export function resolveProductVsRedirect(slug: string): string | null {
   const b = parts.slice(1).join("-vs-");
   if (!a || !b) return null;
 
-  return (
-    canonicalByEitherOrder.get(pairKey(a, b)) ??
-    // Unknown pair: collapse to the left-hand product page to stop duplicate crawl.
-    `/products/${a}`
-  );
+  const known = canonicalByEitherOrder.get(pairKey(a, b));
+  if (known) return known;
+
+  // Both sides exist as products: send to /vs/ (lexicographic) so we do not
+  // hydrate ProductDetailPage's loading shell (was flashing noindex to Googlebot).
+  if (staticSlugSet.has(a) && staticSlugSet.has(b)) {
+    const [left, right] = a <= b ? [a, b] : [b, a];
+    return `/vs/${left}-vs-${right}`;
+  }
+
+  // Unknown pair: collapse to the left-hand product page when it exists.
+  if (staticSlugSet.has(a)) return `/products/${a}`;
+  if (staticSlugSet.has(b)) return `/products/${b}`;
+  return "/compare";
+}
+
+/** Preferred /vs/ path for a pair, or null if not a known comparison. */
+export function resolveVsCanonicalPath(slug: string): string | null {
+  const normalized = slug.trim().toLowerCase();
+  if (!normalized.includes("-vs-")) return null;
+  const parts = normalized.split("-vs-");
+  if (parts.length < 2) return null;
+  const a = parts[0];
+  const b = parts.slice(1).join("-vs-");
+  if (!a || !b) return null;
+  return canonicalByEitherOrder.get(pairKey(a, b)) ?? null;
 }

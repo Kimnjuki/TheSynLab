@@ -38,3 +38,63 @@ export function toolCanonicalPath(slug: string): string {
 export function toolCanonicalUrl(slug: string): string {
   return `https://thesynlab.com/tool/${slug}`;
 }
+
+/**
+ * Alternative-slug ghosts referenced in catalogs but without their own page.
+ * Keep in sync with nginx.conf 301s — GSC "Not found (404)" for /tool/* and
+ * /products/* of these slugs.
+ */
+export const GHOST_SLUG_REDIRECTS: Readonly<Record<string, string>> = {
+  // Ecommerce / payments
+  woocommerce: "/products/shopify",
+  bigcommerce: "/products/shopify",
+  squarespace: "/products/shopify",
+  paypal: "/products/stripe",
+  square: "/products/stripe",
+  adyen: "/products/stripe",
+  // Design
+  "adobe-xd": "/products/figma",
+  sketch: "/products/figma",
+  "adobe-express": "/products/canva",
+  pixlr: "/tool/photopea",
+  // Dev / PM
+  gitlab: "/products/github",
+  bitbucket: "/products/github",
+  sourcehut: "/products/github",
+  linear: "/products/jira",
+  "monday-com": "/products/clickup",
+  // Notes / writing
+  obsidian: "/products/notion",
+  hemingway: "/products/grammarly",
+  languagetool: "/products/grammarly",
+  proWritingAid: "/products/prowritingaid",
+  "things-3": "/products/todoist",
+  // CRM
+  zoho: "/products/hubspot",
+  pipedrive: "/products/hubspot",
+  freshworks: "/products/hubspot",
+  "zoho-crm": "/products/salesforce",
+  "pipedrive-crm": "/products/salesforce",
+  // Security / sheets / meetings / AI
+  lastpass: "/products/1password",
+  dashlane: "/products/1password",
+  bitwarden: "/products/1password",
+  "google-sheets": "/products/airtable",
+  smartsheet: "/products/airtable",
+  "google-meet": "/products/zoom",
+  webex: "/products/zoom",
+  "gemini-advanced": "/products/chatgpt-plus",
+  "perplexity-pro": "/products/chatgpt-plus",
+  // Hardware hubs (alts point here until dedicated PDPs exist)
+  "philips-hue": "/hub/intelligent-home",
+  "ring-video-doorbell": "/hub/intelligent-home",
+  "ecobee-smart-thermostat": "/hub/intelligent-home",
+  "herman-miller-aeron": "/hub/hybrid-office",
+  "logitech-mx-master-3s": "/hub/hybrid-office",
+  "caldigit-ts4": "/hub/hybrid-office",
+};
+
+/** Resolve a catalog slug that may be a ghost alternative to a live path. */
+export function resolveGhostSlugPath(slug: string): string | null {
+  return GHOST_SLUG_REDIRECTS[slug] ?? null;
+}

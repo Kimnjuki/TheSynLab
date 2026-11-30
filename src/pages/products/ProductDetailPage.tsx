@@ -55,9 +55,11 @@ export default function ProductDetailPage() {
   }
 
   if (details === undefined) {
+    // Do NOT set noindex while Convex loads — Googlebot often snapshots this
+    // intermediate state and GSC reports "Excluded by ‘noindex’ tag". Leave
+    // MetaTags out so prerendered index,follow / canonical stay intact.
     return (
       <div className="min-h-screen">
-        <MetaTags title="Loading product… | TheSynLab" description="Loading product details." canonical="" noindex />
         <Header /><main className="container py-10">Loading...</main><Footer />
       </div>
     );

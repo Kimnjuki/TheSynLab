@@ -57,6 +57,7 @@ Disallow: /category/
 Disallow: /wp-admin/
 Disallow: /wp-login.php
 Disallow: /api/
+Disallow: /cdn-cgi/
 Disallow: /private/
 Disallow: /cart/
 Disallow: /checkout/

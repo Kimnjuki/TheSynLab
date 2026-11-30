@@ -12,7 +12,7 @@ import {
   TOOL_META_OVERRIDES as SHARED_TOOL_META_OVERRIDES,
   CATEGORY_META_OVERRIDES,
 } from "./src/data/seoMetaOverrides";
-import { prefersToolCanonical } from "./src/data/catalogCanonical";
+import { prefersToolCanonical, resolveGhostSlugPath } from "./src/data/catalogCanonical";
 
 const SITE_URL = "https://thesynlab.com";
 // SEO-1.4: ONE homepage title. This must stay byte-identical to:
@@ -157,8 +157,9 @@ const hubRoutes = Object.keys(HUB_SLUGS)
   .filter((slug) => !LEGACY_URL_REDIRECTS[`/hub/${slug}`])
   .map((slug) => `/hub/${normalizeUrlSlug(slug)}`);
 
-// MF-04: /vs/ comparison landing pages — all product pairs from same hub + alternatives
-const comparePairs: [string, string][] = [
+// MF-04: /vs/ comparison landing pages.
+// Preferred left→right order for high-priority pairs (nginx reverse-order 301s match these).
+const PREFERRED_COMPARE_PAIRS: [string, string][] = [
   ["clickup", "todoist"],
   ["clickup", "asana"],
   ["clickup", "notion"],
@@ -198,6 +199,31 @@ const comparePairs: [string, string][] = [
   ["grammarly", "confluence"],
   ["confluence", "prowritingaid"],
 ];
+
+/** Undirected pair key so a-vs-b and b-vs-a collapse to one canonical direction. */
+const vsPairKey = (a: string, b: string) => [a, b].sort().join("\0");
+
+// Seed preferred directions, then union every product↔alternative pair where both
+// exist in STATIC_PRODUCTS. Stops /products/*-vs-* soft-404s after nginx rewrites
+// them to /vs/ (GSC "Excluded by noindex" from 404.html + loading shells).
+const comparePairMap = new Map<string, [string, string]>();
+for (const [a, b] of PREFERRED_COMPARE_PAIRS) {
+  comparePairMap.set(vsPairKey(a, b), [a, b]);
+}
+const staticSlugSet = new Set(STATIC_PRODUCTS.map((p) => normalizeUrlSlug(p.productSlug)));
+for (const product of STATIC_PRODUCTS) {
+  const a = normalizeUrlSlug(product.productSlug);
+  for (const rawAlt of product.alternativeSlugs) {
+    const b = normalizeUrlSlug(rawAlt);
+    if (!staticSlugSet.has(b) || a === b) continue;
+    const key = vsPairKey(a, b);
+    if (!comparePairMap.has(key)) {
+      // Lexicographic default when no preferred direction is seeded.
+      comparePairMap.set(key, a <= b ? [a, b] : [b, a]);
+    }
+  }
+}
+const comparePairs: [string, string][] = Array.from(comparePairMap.values());
 const vsRoutes = comparePairs.map(([a, b]) => `/vs/${a}-vs-${b}`);
 
 const dynamicRoutes = [
@@ -1834,7 +1860,8 @@ ${faqHtml}
       const altLinks = product.alternativeSlugs.map((a) => {
         const alt = STATIC_PRODUCTS.find(p => p.productSlug === a);
         const name = alt ? alt.productName : a;
-        return `<li><a href="/products/${a}">${escapeHtml(name)}</a></li>`;
+        const href = resolveGhostSlugPath(a) ?? `/products/${a}`;
+        return `<li><a href="${href}">${escapeHtml(name)}</a></li>`;
       }).join("");
       const bestForTags = product.bestFor.map((b) => `<span style="background:#e0e7ff;padding:2px 8px;border-radius:12px;font-size:.85rem;margin-right:4px">${escapeHtml(b)}</span>`).join("");
       return `<main style="${MAIN_STYLE}">
@@ -1883,8 +1910,13 @@ ${faqHtml}
   if (prodAltMatch) {
     const product = STATIC_PRODUCTS.find((p) => p.productSlug === normalizeUrlSlug(prodAltMatch[1]));
     if (product && product.alternativeSlugs.length > 0) {
-      const altLinkFor = (slug: string) =>
-        STATIC_PRODUCTS.some((p) => p.productSlug === slug) ? `/products/${slug}` : `/tool/${slug}`;
+      const altLinkFor = (slug: string) => {
+        const ghost = resolveGhostSlugPath(slug);
+        if (ghost) return ghost;
+        return STATIC_PRODUCTS.some((p) => p.productSlug === slug)
+          ? `/products/${slug}`
+          : `/tool/${slug}`;
+      };
       const altNameFor = (slug: string) =>
         STATIC_PRODUCTS.find((p) => p.productSlug === slug)?.productName ??
         saasTools.find((t) => t.slug === slug)?.name ??
