@@ -7,6 +7,7 @@ import { MetaTags } from "@/components/seo/MetaTags";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { prefersToolCanonical, toolCanonicalPath } from "@/data/catalogCanonical";
 import { resolveProductVsRedirect } from "@/data/vsCanonical";
+import { STATIC_PRODUCTS, type StaticProduct } from "@/data/staticProductData";
 import { ProductHero } from "@/components/pdp/ProductHero";
 import { QuickStatsBar } from "@/components/pdp/QuickStatsBar";
 import { VisualStoryGallery } from "@/components/pdp/VisualStoryGallery";
@@ -34,10 +35,50 @@ import { getPurchaseUrl, buildAffiliateUrl } from "@/lib/affiliateLinks";
 import { buildDefaultGallerySlides } from "@/lib/productImages";
 import { toast } from "sonner";
 
+/** Convex-shaped PDP payload built from the static catalog when Convex misses a seeded slug. */
+function detailsFromStatic(p: StaticProduct) {
+  return {
+    _id: `static-${p.productSlug}`,
+    productName: p.productName,
+    productSlug: p.productSlug,
+    description: p.description,
+    category: p.category,
+    subcategory: p.subcategory,
+    features: p.features,
+    price: p.price,
+    priceCurrency: p.priceCurrency,
+    priceModel: p.priceModel,
+    hubSlug: p.hub,
+    featuredImageUrl: undefined as string | undefined,
+    galleryImages: [] as string[],
+    gallerySlides: [] as unknown[],
+    videoUrl: undefined as string | undefined,
+    officialWebsite: undefined as string | undefined,
+    affiliateUrl: undefined as string | undefined,
+    verdictSummary: p.llmCitationSummary || p.pros[0],
+    trustScore: { totalScore: p.trustScore, total: p.trustScore, isVerified: false, testedDate: undefined as string | undefined },
+    integrationScore: { totalScore: p.integrationScore, total: p.integrationScore },
+    tcoScore: { costTier: `$${p.estimatedTco}/yr`, estimatedAnnualCost: p.estimatedTco },
+    meta: {
+      bestForTags: p.bestFor,
+      whoShouldUse: p.bestFor.join(", "),
+      whoShouldAvoid: p.cons[0],
+      pricingNote: `Starting at $${p.price}`,
+    },
+    recipes: [] as unknown[],
+    alternatives: [] as unknown[],
+    competitors: [] as unknown[],
+    benchmarkData: undefined as unknown,
+    riskBadge: undefined as string | undefined,
+    labCertified: false,
+    _isStaticFallback: true,
+  };
+}
+
 export default function ProductDetailPage() {
   const { slug = "" } = useParams();
   const { user } = useAuth();
-  const details = useQuery(api.products.getProductDetailsBySlug, { slug });
+  const convexDetails = useQuery(api.products.getProductDetailsBySlug, { slug });
   const addBookmark = useMutation(api.productBookmarks.insert);
   const addAlert = useMutation(api.productAlerts.insert);
 
@@ -54,7 +95,7 @@ export default function ProductDetailPage() {
     return <Navigate to={toolCanonicalPath(slug)} replace />;
   }
 
-  if (details === undefined) {
+  if (convexDetails === undefined) {
     // Do NOT set noindex while Convex loads — Googlebot often snapshots this
     // intermediate state and GSC reports "Excluded by ‘noindex’ tag". Leave
     // MetaTags out so prerendered index,follow / canonical stay intact.
@@ -64,6 +105,14 @@ export default function ProductDetailPage() {
       </div>
     );
   }
+
+  const staticProduct = !convexDetails
+    ? STATIC_PRODUCTS.find((p) => p.productSlug === slug)
+    : undefined;
+  // Known catalog slug missing from Convex must stay index,follow — never flash
+  // "Product Not Found" noindex over a prerendered PDP (heap/hotjar/etc. in GSC).
+  const details = convexDetails ?? (staticProduct ? detailsFromStatic(staticProduct) : null);
+
   if (!details) {
     return (
       <div className="min-h-screen">
@@ -73,13 +122,17 @@ export default function ProductDetailPage() {
     );
   }
 
+  const isStaticFallback = Boolean((details as { _isStaticFallback?: boolean })._isStaticFallback);
+
   const onAddToStack = async () => {
+    if (isStaticFallback) return toast.error("Sign in after the live catalog syncs to save this product");
     if (!user) return toast.error("Sign in to save to your stack");
     await addBookmark({ userId: user.id, productId: details._id, listName: "default" });
     toast.success("Added to My Stack");
   };
 
   const onSubscribe = async () => {
+    if (isStaticFallback) return toast.error("Sign in after the live catalog syncs to subscribe");
     if (!user) return toast.error("Sign in to subscribe");
     await addAlert({ userId: user.id, productId: details._id, alertType: "changelog" });
     toast.success("Subscribed to updates");
@@ -278,7 +331,7 @@ export default function ProductDetailPage() {
             </section>
 
             <BenchmarkDashboard trustScore={details.trustScore} integrationScore={details.integrationScore} benchmarkData={details.benchmarkData} />
-            <RoiEstimatorCard productId={details._id as any} userId={user?.id} />
+            {!isStaticFallback && <RoiEstimatorCard productId={details._id as any} userId={user?.id} />}
             <AlternativesStrip alternatives={(details.alternatives ?? []) as any} />
             <div className="mt-8">
               <NewsletterSignupBanner variant="card" source={`product_${details.productSlug}`} />

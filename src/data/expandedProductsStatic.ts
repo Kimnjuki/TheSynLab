@@ -30,14 +30,16 @@ type R = {
   integ: number;
 };
 
-// Per-hub sibling slugs used to populate `alternativeSlugs` for internal linking.
-const HUB_ALT: Record<string, string[]> = {
-  ai_workflow: ["zapier", "make", "n8n", "chatgpt-plus", "github-actions"],
-  productivity: ["notion", "clickup", "asana", "airtable", "obsidian", "todoist"],
-  collaboration: ["slack", "teams", "discord", "zoom", "mattermost", "element"],
-  martech: ["hubspot", "salesforce", "klaviyo", "activecampaign", "semrush"],
-  intelligent_home: ["philips-hue", "ecobee-smart-thermostat", "ring-video-doorbell", "wyze", "eufy-security"],
-  hybrid_office: ["logitech-mx-master-3s", "herman-miller-aeron", "caldigit-ts4", "blue-yeti"],
+// Seed siblings for hubs that also have hand-authored core STATIC_PRODUCTS.
+// Expanded RAW products below are merged in after RAW is declared so every
+// same-hub pair can prerender at /vs/ (stops GSC products-vs → /vs/ 404 noindex).
+const HUB_ALT_SEED: Record<string, string[]> = {
+  ai_workflow: ["zapier", "make", "n8n", "chatgpt-plus", "github-actions", "ifttt", "power-automate"],
+  productivity: ["notion", "clickup", "asana", "airtable", "obsidian", "todoist", "coda", "jira"],
+  collaboration: ["slack", "teams", "discord", "zoom", "mattermost", "element", "signal", "telegram", "twist", "chanty"],
+  martech: ["hubspot", "salesforce", "klaviyo", "activecampaign", "semrush", "moz", "ahrefs", "hotjar", "heap", "mixpanel", "convertkit", "getresponse", "customerio"],
+  intelligent_home: ["philips-hue", "ecobee-smart-thermostat", "ring-video-doorbell", "wyze", "eufy-security", "adt", "vivint", "honeywell-home", "switchbot"],
+  hybrid_office: ["logitech-mx-master-3s", "herman-miller-aeron", "caldigit-ts4", "blue-yeti", "elgato-key-light"],
 };
 
 const RAW: R[] = [
@@ -122,6 +124,14 @@ const RAW: R[] = [
 const tco = (price: number, model: string) =>
   model === "one_time" ? Math.round(price * 1.1) : Math.round(price * 12 * 3);
 
+// Union seed list + every expanded slug in the same hub so /vs/ prerender and
+// SPA redirects cover real same-hub comparisons Google already crawled.
+const HUB_ALT: Record<string, string[]> = { ...HUB_ALT_SEED };
+for (const p of RAW) {
+  const list = HUB_ALT[p.hub] ?? (HUB_ALT[p.hub] = []);
+  if (!list.includes(p.slug)) list.push(p.slug);
+}
+
 const toStatic = (p: R): StaticProduct => ({
   productName: p.name,
   productSlug: p.slug,
@@ -138,7 +148,7 @@ const toStatic = (p: R): StaticProduct => ({
   trustScore: p.trust,
   integrationScore: p.integ,
   estimatedTco: tco(p.price, p.model),
-  alternativeSlugs: (HUB_ALT[p.hub] ?? []).filter((s) => s !== p.slug).slice(0, 4),
+  alternativeSlugs: (HUB_ALT[p.hub] ?? []).filter((s) => s !== p.slug).slice(0, 6),
   pros: [
     `Strong ${p.tags[0].replace(/-/g, " ")} capabilities`,
     `Rated ${p.trust}/10 for trust by TheSynLab editors`,

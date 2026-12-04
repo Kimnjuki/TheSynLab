@@ -132,14 +132,10 @@ export function resolveProductVsRedirect(slug: string): string | null {
   const known = canonicalByEitherOrder.get(pairKey(a, b));
   if (known) return known;
 
-  // Both sides exist as products: send to /vs/ (lexicographic) so we do not
-  // hydrate ProductDetailPage's loading shell (was flashing noindex to Googlebot).
-  if (staticSlugSet.has(a) && staticSlugSet.has(b)) {
-    const [left, right] = a <= b ? [a, b] : [b, a];
-    return `/vs/${left}-vs-${right}`;
-  }
-
-  // Unknown pair: collapse to the left-hand product page when it exists.
+  // Do NOT invent /vs/{a}-vs-{b} for arbitrary catalog pairs. Production /vs/
+  // hard-404s missing prerenders with 404.html noindex (GSC "Excluded by
+  // noindex"). Only pairs in canonicalByEitherOrder (preferred + alt-linked)
+  // are safe /vs/ destinations; everything else collapses to a live product.
   if (staticSlugSet.has(a)) return `/products/${a}`;
   if (staticSlugSet.has(b)) return `/products/${b}`;
   return "/compare";
