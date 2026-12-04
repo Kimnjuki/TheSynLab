@@ -5,7 +5,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { MetaTags } from "@/components/seo/MetaTags";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { prefersToolCanonical, toolCanonicalPath } from "@/data/catalogCanonical";
+import { prefersToolCanonical, resolveGhostSlugPath, toolCanonicalPath } from "@/data/catalogCanonical";
 import { resolveProductVsRedirect } from "@/data/vsCanonical";
 import { STATIC_PRODUCTS, type StaticProduct } from "@/data/staticProductData";
 import { ProductHero } from "@/components/pdp/ProductHero";
@@ -88,6 +88,14 @@ export default function ProductDetailPage() {
   const vsRedirect = slug ? resolveProductVsRedirect(slug) : null;
   if (vsRedirect) {
     return <Navigate to={vsRedirect} replace />;
+  }
+
+  // Ghost catalog slugs (lastpass, pipedrive, …) → live destination.
+  // Without this, missing nginx 301s soft-serve the homepage shell and Google
+  // reports "Alternative page with proper canonical" pointing at /.
+  const ghostPath = slug ? resolveGhostSlugPath(slug) : null;
+  if (ghostPath && ghostPath !== `/products/${slug}`) {
+    return <Navigate to={ghostPath} replace />;
   }
 
   // Dual-catalog: prefer /tool/:slug when both catalogs share this slug.

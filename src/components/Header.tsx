@@ -27,8 +27,8 @@ const navLinks: NavLink[] = [
       { name: "AI & Productivity", href: "/hub/ai-tools" },
       { name: "Smart Home", href: "/hub/intelligent-home" },
       { name: "Hybrid Office", href: "/hub/hybrid-office" },
-      { name: "Trending", href: "/tools?sort=trending" },
-      { name: "Recently Updated", href: "/tools?sort=updated" },
+      { name: "Trending", href: "/tools" },
+      { name: "Recently Updated", href: "/tools" },
     ],
   },
   {
@@ -55,7 +55,7 @@ const navLinks: NavLink[] = [
     name: "Learn",
     href: "/scoring-hub",
     items: [
-      { name: "Buying Guides", href: "/blog?type=guide" },
+      { name: "Buying Guides", href: "/guides" },
       { name: "Scoring Hub", href: "/scoring-hub" },
       { name: "Blog", href: "/blog" },
       { name: "About", href: "/about" },
