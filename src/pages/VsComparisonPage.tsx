@@ -25,12 +25,14 @@ export default function VsComparisonPage() {
   const year = new Date().getFullYear();
 
   // Ghost / incomplete pairs (nginx may rewrite products-vs → /vs/ first).
-  // Collapse to a live product instead of a noindex soft-404 shell.
+  // Collapse immediately — do not render a soft homepage (SPA /index.html
+  // fallback) which Google files as "Crawled – currently not indexed".
   if (!prodA || !prodB) {
     const fallback = resolveProductVsRedirect(slug) ?? "/compare";
     if (fallback !== `/vs/${slug}`) {
       return <Navigate to={fallback} replace />;
     }
+    // Unknown pair with no fallback map entry: hard not-found, never self-canonical.
     return (
       <div className="min-h-screen flex flex-col">
         <MetaTags
