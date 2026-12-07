@@ -1,9 +1,9 @@
 # robots.txt for thesynlab.com
-# Last updated: 2026-11-28
+# Last updated: 2026-12-08
 # Synced with vite.config.ts NOINDEX_ROUTES / CANONICAL_ALIASES + GSC coverage export.
-# Note: /products/*/alternatives stay Allow: so Google can crawl and honor noindex.
-# Directory stubs (/vs, /tool, /recipes, /scores, /report) and orphan /tools/*
-# aliases 301 in nginx — do not Disallow or the redirect target is never discovered.
+# Paths that nginx 301s to a canonical URL must stay Allow — Disallow prevents
+# Google from discovering the redirect (GSC "Blocked by robots.txt" forever).
+# Embed/widget surfaces stay Disallow; they are intentionally non-indexable.
 
 User-agent: *
 Allow: /
@@ -27,8 +27,19 @@ Allow: /scoring-hub
 Allow: /report/
 Allow: /glossary
 Allow: /guides
+# Legacy aliases (nginx 301) — must be crawlable so equity consolidates
+Allow: /category/
+Allow: /tools/stack-builder
+Allow: /tools/stack-quiz
+Allow: /tools/tco-calculator
+Allow: /tools/vendor-risk-checker
+Allow: /tools/workflow-blueprint
+Allow: /tools/compatibility-checker
+Allow: /tools/quiz
+Allow: /tools/vendor-risk
+Allow: /tools/compare
 
-# Private / noindex / thin surfaces (do not waste crawl budget)
+# Private / embed / thin surfaces (do not waste crawl budget)
 Disallow: /admin
 Disallow: /auth
 Disallow: /profile
@@ -46,16 +57,6 @@ Disallow: /tools/find
 Disallow: /tools/hub-builder
 Disallow: /tools/compatibility-leaderboard
 Disallow: /tools/automations
-Disallow: /tools/stack-builder
-Disallow: /tools/stack-quiz
-Disallow: /tools/tco-calculator
-Disallow: /tools/vendor-risk-checker
-Disallow: /tools/workflow-blueprint
-Disallow: /tools/compare
-Disallow: /tools/compatibility-checker
-Disallow: /tools/quiz
-Disallow: /tools/vendor-risk
-Disallow: /category/
 Disallow: /wp-admin/
 Disallow: /wp-login.php
 Disallow: /api/
