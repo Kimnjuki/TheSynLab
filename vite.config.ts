@@ -192,7 +192,7 @@ const PREFERRED_COMPARE_PAIRS: [string, string][] = [
   ["notion", "github"],
   ["notion", "grammarly"],
   ["notion", "prowritingaid"],
-  ["canva", "github"],
+  // canva-vs-github removed — cross-category soft-404 in GSC; nginx 301s to /products/canva
   ["canva", "grammarly"],
   ["canva", "confluence"],
   ["canva", "prowritingaid"],
@@ -1832,18 +1832,42 @@ ${faqHtml}
   if (categoryMatch) {
     const cat = (TOOL_CATEGORIES as Record<string, { name: string; description?: string }>)[categoryMatch[1]];
     if (cat) {
-      const tools = saasTools.filter((t) => t.category === categoryMatch[1]);
-      const toolsHtml = tools
-        .sort((a, b) => b.trustScore - a.trustScore)
-        .map((t) =>
-          `<li><a href="/tool/${t.slug}"><b>${escapeHtml(t.name)}</b></a> — Trust ${t.trustScore}/5 · Integration ${t.integrationScore}/5 · ${escapeHtml(t.shortDescription)}</li>`
+      const tools = saasTools
+        .filter((t) => t.category === categoryMatch[1])
+        .sort((a, b) => b.trustScore - a.trustScore);
+      const winner = tools[0];
+      const tableRows = tools
+        .map(
+          (t, i) =>
+            `<tr><td>${i + 1}</td><td><a href="/tool/${t.slug}">${escapeHtml(t.name)}</a></td><td>${t.trustScore}/5</td><td>${t.integrationScore}/5</td><td>${escapeHtml(t.pricing?.startingPrice ?? "See review")}</td></tr>`
         )
         .join("");
+      const toolsHtml = tools
+        .map((t) => {
+          const tags = (t.tags ?? []).slice(0, 3).map((x) => escapeHtml(x)).join(", ");
+          return `<li style="margin-bottom:1rem"><a href="/tool/${t.slug}"><b>${escapeHtml(t.name)}</b></a> — Trust ${t.trustScore}/5 · Integration ${t.integrationScore}/5<br/><span style="color:#555">${escapeHtml(t.shortDescription)}</span>${tags ? `<br/><span style="color:#666;font-size:.9rem">Best for: ${tags}</span>` : ""} · <a href="/tool/${t.slug}/alternatives">Alternatives</a></li>`;
+        })
+        .join("");
+      const winnerBlurb = winner
+        ? `<p><b>${escapeHtml(winner.name)}</b> currently leads this category with a Trust Score of ${winner.trustScore}/5 and Integration Score of ${winner.integrationScore}/5. ${escapeHtml(winner.shortDescription)} <a href="/tool/${winner.slug}">Read the full ${escapeHtml(winner.name)} review →</a></p>`
+        : "";
       return `<main style="${MAIN_STYLE}">
 <nav style="${NAV_STYLE}"><a href="/">TheSynLab</a> › <a href="/hub/ai-tools">AI Tools Hub</a> › ${escapeHtml(cat.name)}</nav>
 <h1>Best ${escapeHtml(cat.name)} Tools (${year})</h1>
-<p>${escapeHtml(cat.description || "")}</p>
-<ul>${toolsHtml}</ul>
+<p>${escapeHtml(cat.description || "")} TheSynLab independently scores every tool below on Trust (privacy, security, vendor reputation) and Integration depth so teams can shortlist with evidence — not affiliate hype.</p>
+${winnerBlurb}
+<h2>${escapeHtml(cat.name)} tools ranked (${year})</h2>
+<table style="width:100%;border-collapse:collapse;margin:1rem 0">
+<thead><tr style="text-align:left;border-bottom:2px solid #e2e8f0"><th>#</th><th>Tool</th><th>Trust</th><th>Integration</th><th>Pricing</th></tr></thead>
+<tbody>${tableRows}</tbody>
+</table>
+<h2>Full shortlist with context</h2>
+<ol>${toolsHtml}</ol>
+<h2>How TheSynLab scores ${escapeHtml(cat.name.toLowerCase())} tools</h2>
+<p>Trust Score (0–5) weights privacy practices, security posture, vendor transparency, and ethical AI disclosures. Integration Score measures API quality, native connectors, automation support, and developer ecosystem strength. We re-check scores when pricing, security, or core features change materially.</p>
+<h2>Who should use this category</h2>
+<p>Choose from this ${escapeHtml(cat.name.toLowerCase())} shortlist if you need production-ready tooling with clear ownership cost and stack fit. Start with the Trust leader for risk-sensitive teams, or filter by Integration Score when API depth and automation matter more than polish.</p>
+<p><a href="/hub/ai-tools">Browse all AI tool categories →</a> · <a href="/compare">Open Decision Studio →</a> · <a href="/methodology">Read our scoring methodology →</a></p>
 </main>`;
     }
   }
@@ -1853,15 +1877,42 @@ ${faqHtml}
   if (bestMatch) {
     const best = (BEST_OF_LISTS as Record<string, { title: string; description?: string; toolSlugs?: string[] }>)[bestMatch[1]];
     if (best) {
-      const tools = (best.toolSlugs ?? []).map((slug) => saasTools.find((t) => t.slug === slug)).filter(Boolean) as typeof saasTools;
-      const toolsHtml = tools.map((t) =>
-        `<li><a href="/tool/${t.slug}"><b>${escapeHtml(t.name)}</b></a> — Trust ${t.trustScore}/5 · ${escapeHtml(t.shortDescription)}</li>`
-      ).join("");
+      const tools = (best.toolSlugs ?? [])
+        .map((slug) => saasTools.find((t) => t.slug === slug))
+        .filter(Boolean) as typeof saasTools;
+      const ranked = [...tools].sort((a, b) => b.trustScore - a.trustScore);
+      const winner = ranked[0];
+      const tableRows = ranked
+        .map(
+          (t, i) =>
+            `<tr><td>${i + 1}</td><td><a href="/tool/${t.slug}">${escapeHtml(t.name)}</a></td><td>${t.trustScore}/5</td><td>${t.integrationScore}/5</td><td>${escapeHtml(t.pricing?.startingPrice ?? "See review")}</td></tr>`
+        )
+        .join("");
+      const toolsHtml = ranked
+        .map((t, i) => {
+          const pros = (t.pros ?? []).slice(0, 2).map((p) => escapeHtml(p)).join("; ");
+          return `<li style="margin-bottom:1.25rem"><h3 style="margin:0 0 .35rem 0">${i + 1}. <a href="/tool/${t.slug}">${escapeHtml(t.name)}</a> — Trust ${t.trustScore}/5</h3><p style="margin:0 0 .35rem 0">${escapeHtml(t.shortDescription)}</p>${pros ? `<p style="margin:0;color:#555">Strengths: ${pros}</p>` : ""}<p style="margin:.35rem 0 0 0"><a href="/tool/${t.slug}">Full review</a> · <a href="/tool/${t.slug}/alternatives">Alternatives</a></p></li>`;
+        })
+        .join("");
+      const topic = best.title.replace(/^Best\s+/i, "").toLowerCase();
       return `<main style="${MAIN_STYLE}">
-<nav style="${NAV_STYLE}"><a href="/">TheSynLab</a> › <a href="/hub/ai-tools">AI Tools Hub</a></nav>
-<h1>${escapeHtml(best.title)}</h1>
-<p>${escapeHtml(best.description || "")}</p>
-<ul>${toolsHtml}</ul>
+<nav style="${NAV_STYLE}"><a href="/">TheSynLab</a> › <a href="/hub/ai-tools">AI Tools Hub</a> › ${escapeHtml(best.title)}</nav>
+<h1>${escapeHtml(best.title)} in ${year} — Ranked &amp; Reviewed</h1>
+<p>${escapeHtml(best.description || "")} This ${year} shortlist ranks ${ranked.length} ${escapeHtml(topic)} by TheSynLab Trust Score and Integration Score after hands-on evaluation — not paid placement.</p>
+${winner ? `<h2>Quick verdict</h2><p><b>${escapeHtml(winner.name)}</b> ranks #1 with Trust ${winner.trustScore}/5. ${escapeHtml(winner.shortDescription)} Pick ${escapeHtml(winner.name)} when trust and stack reliability matter most; compare the table below if pricing or niche features dominate.</p>` : ""}
+<h2>Comparison table</h2>
+<table style="width:100%;border-collapse:collapse;margin:1rem 0">
+<thead><tr style="text-align:left;border-bottom:2px solid #e2e8f0"><th>Rank</th><th>Tool</th><th>Trust</th><th>Integration</th><th>Pricing</th></tr></thead>
+<tbody>${tableRows}</tbody>
+</table>
+<h2>Detailed rankings</h2>
+<ol>${toolsHtml}</ol>
+<h2>How we ranked these ${escapeHtml(topic)}</h2>
+<p>Each tool is scored on Trust (privacy, security, vendor reputation, ethical AI) and Integration (APIs, connectors, automation fit). We exclude tools we cannot verify and refresh rankings when core pricing or capability changes. Affiliate relationships never change scores.</p>
+<h2>FAQ</h2>
+<p><b>What is the best of these ${escapeHtml(topic)} in ${year}?</b> ${winner ? `${escapeHtml(winner.name)} currently leads on Trust Score (${winner.trustScore}/5).` : "See the ranked table above."}</p>
+<p><b>Should I choose on price alone?</b> No — low sticker price can hide weak security or brittle integrations. Use Trust Score first, then compare annual TCO on each review page.</p>
+<p><a href="/hub/ai-tools">Browse AI tool categories →</a> · <a href="/compare">Compare side-by-side in Decision Studio →</a> · <a href="/methodology">Scoring methodology →</a></p>
 </main>`;
     }
   }

@@ -41,7 +41,7 @@ export const VS_CANONICAL_PAIRS: ReadonlyArray<readonly [string, string]> = [
   ["notion", "github"],
   ["notion", "grammarly"],
   ["notion", "prowritingaid"],
-  ["canva", "github"],
+  // canva-vs-github removed — cross-category soft-404; nginx collapses to /products/canva
   ["canva", "grammarly"],
   ["canva", "confluence"],
   ["canva", "prowritingaid"],
@@ -99,6 +99,8 @@ const PRODUCT_VS_FALLBACKS: Record<string, string> = {
   "github-vs-sourcehut": "/products/github",
   "prowritingaid-vs-languagetool": "/vs/prowritingaid-vs-grammarly",
   "canva-vs-adobe-express": "/products/canva",
+  "canva-vs-github": "/products/canva",
+  "github-vs-canva": "/products/canva",
   "hubspot-vs-salesforce": "/vs/hubspot-vs-salesforce",
   "salesforce-vs-hubspot": "/vs/hubspot-vs-salesforce",
   "canva-vs-figma": "/vs/canva-vs-figma",
