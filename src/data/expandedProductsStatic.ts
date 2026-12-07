@@ -10,6 +10,7 @@
  */
 
 import type { StaticProduct } from "./staticProductData";
+import { GHOST_SLUG_REDIRECTS } from "./catalogCanonical";
 
 type R = {
   name: string;
@@ -32,14 +33,17 @@ type R = {
 
 // Seed siblings for hubs that also have hand-authored core STATIC_PRODUCTS.
 // Expanded RAW products below are merged in after RAW is declared so every
-// same-hub pair can prerender at /vs/ (stops GSC products-vs → /vs/ 404 noindex).
+// same-hub pair can prerender at /vs/. Only real indexable product slugs —
+// never GHOST_SLUG_REDIRECTS anchors (philips-hue → hub, etc.) or Google
+// discovers /products/*-vs-ghost URLs that collapse poorly.
 const HUB_ALT_SEED: Record<string, string[]> = {
   ai_workflow: ["zapier", "make", "n8n", "chatgpt-plus", "github-actions", "ifttt", "power-automate"],
-  productivity: ["notion", "clickup", "asana", "airtable", "obsidian", "todoist", "coda", "jira"],
+  productivity: ["notion", "clickup", "asana", "airtable", "todoist", "coda", "jira"],
   collaboration: ["slack", "teams", "discord", "zoom", "mattermost", "element", "signal", "telegram", "twist", "chanty"],
   martech: ["hubspot", "salesforce", "klaviyo", "activecampaign", "semrush", "moz", "ahrefs", "hotjar", "heap", "mixpanel", "convertkit", "getresponse", "customerio"],
-  intelligent_home: ["philips-hue", "ecobee-smart-thermostat", "ring-video-doorbell", "wyze", "eufy-security", "adt", "vivint", "honeywell-home", "switchbot"],
-  hybrid_office: ["logitech-mx-master-3s", "herman-miller-aeron", "caldigit-ts4", "blue-yeti", "elgato-key-light"],
+  // Hardware hub seeds that 301 to /hub/* stay out — use live expanded PDPs only.
+  intelligent_home: ["wyze", "eufy-security", "adt", "vivint", "honeywell-home", "switchbot"],
+  hybrid_office: ["blue-yeti", "elgato-key-light"],
 };
 
 const RAW: R[] = [
@@ -148,7 +152,9 @@ const toStatic = (p: R): StaticProduct => ({
   trustScore: p.trust,
   integrationScore: p.integ,
   estimatedTco: tco(p.price, p.model),
-  alternativeSlugs: (HUB_ALT[p.hub] ?? []).filter((s) => s !== p.slug).slice(0, 6),
+  alternativeSlugs: (HUB_ALT[p.hub] ?? [])
+    .filter((s) => s !== p.slug && !(s in GHOST_SLUG_REDIRECTS))
+    .slice(0, 6),
   pros: [
     `Strong ${p.tags[0].replace(/-/g, " ")} capabilities`,
     `Rated ${p.trust}/10 for trust by TheSynLab editors`,

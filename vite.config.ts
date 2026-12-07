@@ -214,11 +214,14 @@ for (const [a, b] of PREFERRED_COMPARE_PAIRS) {
   comparePairMap.set(vsPairKey(a, b), [a, b]);
 }
 const staticSlugSet = new Set(STATIC_PRODUCTS.map((p) => normalizeUrlSlug(p.productSlug)));
+const isLiveCompareSlug = (slug: string) =>
+  staticSlugSet.has(slug) && !resolveGhostSlugPath(slug);
 for (const product of STATIC_PRODUCTS) {
   const a = normalizeUrlSlug(product.productSlug);
+  if (!isLiveCompareSlug(a)) continue;
   for (const rawAlt of product.alternativeSlugs) {
     const b = normalizeUrlSlug(rawAlt);
-    if (!staticSlugSet.has(b) || a === b) continue;
+    if (!isLiveCompareSlug(b) || a === b) continue;
     const key = vsPairKey(a, b);
     if (!comparePairMap.has(key)) {
       // Lexicographic default when no preferred direction is seeded.

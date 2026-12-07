@@ -4,6 +4,11 @@
  */
 
 import { STATIC_PRODUCTS } from "@/data/staticProductData";
+import {
+  prefersToolCanonical,
+  resolveGhostSlugPath,
+  toolCanonicalPath,
+} from "@/data/catalogCanonical";
 
 /** Preferred left→right order for indexed comparison URLs (seed list). */
 export const VS_CANONICAL_PAIRS: ReadonlyArray<readonly [string, string]> = [
@@ -58,10 +63,23 @@ for (const [a, b] of VS_CANONICAL_PAIRS) {
 
 // Union product↔alternative pairs (both must exist) so SPA redirects match build.
 const staticSlugSet = new Set(STATIC_PRODUCTS.map((p) => p.productSlug));
+const isLiveCompareSlug = (slug: string) =>
+  staticSlugSet.has(slug) && !resolveGhostSlugPath(slug);
+
+/** Live destination for a catalog slug (ghost hub, /tool, or /products). */
+function liveProductPath(slug: string): string | null {
+  const ghost = resolveGhostSlugPath(slug);
+  if (ghost) return ghost;
+  if (!staticSlugSet.has(slug)) return null;
+  if (prefersToolCanonical(slug)) return toolCanonicalPath(slug);
+  return `/products/${slug}`;
+}
+
 for (const product of STATIC_PRODUCTS) {
   const a = product.productSlug;
+  if (!isLiveCompareSlug(a)) continue;
   for (const b of product.alternativeSlugs) {
-    if (!staticSlugSet.has(b) || a === b) continue;
+    if (!isLiveCompareSlug(b) || a === b) continue;
     const existing =
       canonicalByEitherOrder.get(pairKey(a, b)) ||
       canonicalByEitherOrder.get(pairKey(b, a));
@@ -132,13 +150,11 @@ export function resolveProductVsRedirect(slug: string): string | null {
   const known = canonicalByEitherOrder.get(pairKey(a, b));
   if (known) return known;
 
-  // Do NOT invent /vs/{a}-vs-{b} for arbitrary catalog pairs. Production /vs/
-  // hard-404s missing prerenders with 404.html noindex (GSC "Excluded by
-  // noindex"). Only pairs in canonicalByEitherOrder (preferred + alt-linked)
-  // are safe /vs/ destinations; everything else collapses to a live product.
-  if (staticSlugSet.has(a)) return `/products/${a}`;
-  if (staticSlugSet.has(b)) return `/products/${b}`;
-  return "/compare";
+  // Do NOT invent /vs/{a}-vs-{b} for arbitrary catalog pairs. Missing /vs/
+  // prerenders historically served 404.html noindex (GSC "Excluded by
+  // noindex"). Only pairs in canonicalByEitherOrder are safe /vs/ destinations;
+  // everything else collapses to a live product, tool, or hub.
+  return liveProductPath(a) ?? liveProductPath(b) ?? "/compare";
 }
 
 /** Preferred /vs/ path for a pair, or null if not a known comparison. */
