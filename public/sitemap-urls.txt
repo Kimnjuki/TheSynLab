@@ -398,7 +398,6 @@ https://thesynlab.com/vs/brief-vs-teams
 https://thesynlab.com/vs/brief-vs-zoom
 https://thesynlab.com/vs/canva-vs-confluence
 https://thesynlab.com/vs/canva-vs-figma
-https://thesynlab.com/vs/canva-vs-github
 https://thesynlab.com/vs/canva-vs-grammarly
 https://thesynlab.com/vs/canva-vs-prowritingaid
 https://thesynlab.com/vs/chanty-vs-discord

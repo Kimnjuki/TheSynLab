@@ -144,7 +144,6 @@ const PREFERRED_COMPARE_PAIRS: [string, string][] = [
   ["notion", "github"],
   ["notion", "grammarly"],
   ["notion", "prowritingaid"],
-  ["canva", "github"],
   ["canva", "grammarly"],
   ["canva", "confluence"],
   ["canva", "prowritingaid"],
