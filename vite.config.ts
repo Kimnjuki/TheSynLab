@@ -162,6 +162,8 @@ const hubRoutes = Object.keys(HUB_SLUGS)
 
 // MF-04: /vs/ comparison landing pages.
 // Preferred left→right order for high-priority pairs (nginx reverse-order 301s match these).
+// Keep preferred pairs same-job only. Cross-category seeds (canva↔github,
+// grammarly↔asana, …) were crawled then stuck in GSC "Crawled – not indexed".
 const PREFERRED_COMPARE_PAIRS: [string, string][] = [
   ["clickup", "todoist"],
   ["clickup", "asana"],
@@ -178,29 +180,6 @@ const PREFERRED_COMPARE_PAIRS: [string, string][] = [
   ["prowritingaid", "grammarly"],
   ["clickup", "zapier"],
   ["clickup", "make"],
-  ["todoist", "canva"],
-  ["todoist", "github"],
-  ["todoist", "grammarly"],
-  ["todoist", "confluence"],
-  ["todoist", "prowritingaid"],
-  ["asana", "canva"],
-  ["asana", "github"],
-  ["asana", "grammarly"],
-  ["asana", "confluence"],
-  ["asana", "prowritingaid"],
-  ["notion", "canva"],
-  ["notion", "github"],
-  ["notion", "grammarly"],
-  ["notion", "prowritingaid"],
-  // canva-vs-github removed — cross-category soft-404 in GSC; nginx 301s to /products/canva
-  ["canva", "grammarly"],
-  ["canva", "confluence"],
-  ["canva", "prowritingaid"],
-  ["github", "grammarly"],
-  ["github", "confluence"],
-  ["github", "prowritingaid"],
-  ["grammarly", "confluence"],
-  ["confluence", "prowritingaid"],
 ];
 
 /** Undirected pair key so a-vs-b and b-vs-a collapse to one canonical direction. */

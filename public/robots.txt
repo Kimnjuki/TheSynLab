@@ -60,6 +60,9 @@ Disallow: /wp-admin/
 Disallow: /wp-login.php
 Disallow: /api/
 Disallow: /cdn-cgi/
+Disallow: /feed.xml
+Disallow: /llms.txt
+Disallow: /favicon.ico
 Disallow: /private/
 Disallow: /cart/
 Disallow: /checkout/
