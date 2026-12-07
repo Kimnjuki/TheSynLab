@@ -3,6 +3,7 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ShoppingCart, TrendingUp, ArrowRight } from "lucide-react";
+import { catalogCanonicalPath } from "@/data/catalogCanonical";
 
 interface QuickPickItem {
   productName: string;
@@ -41,7 +42,7 @@ const QuickPicksBox = ({ headline = "Quick Picks", items, contextLabel = "Top Ra
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-lg font-bold text-muted-foreground/30">#{i + 1}</span>
-                <Link to={`/products/${item.productSlug}`} className="font-semibold hover:text-primary truncate">
+                <Link to={catalogCanonicalPath(item.productSlug)} className="font-semibold hover:text-primary truncate">
                   {item.productName}
                 </Link>
                 <Badge variant="secondary" className="text-xs">{item.bestFor}</Badge>
@@ -60,7 +61,7 @@ const QuickPicksBox = ({ headline = "Quick Picks", items, contextLabel = "Top Ra
                 </div>
               </div>
               <Button size="sm" variant="outline" asChild className="gap-1">
-                <Link to={`/products/${item.productSlug}`}>
+                <Link to={catalogCanonicalPath(item.productSlug)}>
                   View <ArrowRight className="h-3 w-3" />
                 </Link>
               </Button>

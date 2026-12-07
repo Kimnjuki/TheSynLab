@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import ScoreBadge from "@/components/ScoreBadge";
 import { ArrowRight, BookOpen, LayoutGrid, GitCompare } from "lucide-react";
 import { STATIC_PRODUCTS } from "@/data/staticProductData";
+import { catalogCanonicalPath } from "@/data/catalogCanonical";
 
 interface Props {
   /** Current product slug (for product pages) */
@@ -69,7 +70,7 @@ export default function RelatedContent({ productSlug, articleSlug, hubSlug, limi
       <div className="grid gap-4 sm:grid-cols-3">
         {/* Related product cards */}
         {relatedProducts.map((p) => (
-          <Link key={p.productSlug} to={`/products/${p.productSlug}`}>
+          <Link key={p.productSlug} to={catalogCanonicalPath(p.productSlug)}>
             <Card className="h-full hover:border-primary/50 hover:shadow-md transition-all group">
               <CardContent className="p-4 flex flex-col h-full">
                 <div className="flex items-start justify-between mb-2">

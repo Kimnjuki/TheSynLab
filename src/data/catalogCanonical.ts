@@ -103,3 +103,14 @@ export const GHOST_SLUG_REDIRECTS: Readonly<Record<string, string>> = {
 export function resolveGhostSlugPath(slug: string): string | null {
   return GHOST_SLUG_REDIRECTS[slug] ?? null;
 }
+
+/**
+ * Canonical path for a catalog slug: ghost hub/product → /tool overlap → /products.
+ * Use for internal links so crawlers never hit a 301 hop.
+ */
+export function catalogCanonicalPath(slug: string): string {
+  const ghost = resolveGhostSlugPath(slug);
+  if (ghost) return ghost;
+  if (prefersToolCanonical(slug)) return toolCanonicalPath(slug);
+  return `/products/${slug}`;
+}

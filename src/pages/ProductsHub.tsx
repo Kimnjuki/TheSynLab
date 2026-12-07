@@ -94,8 +94,8 @@ export default function ProductsHub() {
   return (
     <div className="min-h-screen flex flex-col">
       <MetaTags
-        title="Products Hub"
-        description="Every product scored on trust, integration depth, and lock-in risk."
+        title="Product Reviews & Trust Scores 2026"
+        description="Browse lab-tested product reviews with Trust Scores and Integration Scores. Smart home, AI tools, SaaS platforms, and productivity software."
         canonical="https://thesynlab.com/products"
       />
       <Header />

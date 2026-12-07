@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import ScoreBadge from "@/components/ScoreBadge";
 import { Check, ExternalLink } from "lucide-react";
 import { Link } from "react-router-dom";
+import { catalogCanonicalPath } from "@/data/catalogCanonical";
 import { MAX_COMPARE_PRODUCTS } from "@/lib/compareConstants";
 
 interface ProductCardProps {
@@ -17,9 +18,10 @@ export function ProductCard({ product, isSelected, onSelect, disabled }: Product
   const slug = product.productSlug ?? product.product_slug;
   const name = product.productName ?? product.product_name;
   const image = product.featuredImageUrl ?? product.featured_image_url;
+  const href = catalogCanonicalPath(slug);
   return (
     <Card className={`overflow-hidden transition-all hover:shadow-lg ${isSelected ? 'ring-2 ring-primary' : ''}`}>
-      <Link to={`/products/${slug}`}>
+      <Link to={href}>
         <div className="aspect-video bg-gradient-to-br from-primary/10 to-secondary/10 relative cursor-pointer hover:opacity-90 transition-opacity">
           {image ? (
             <img 
@@ -44,7 +46,7 @@ export function ProductCard({ product, isSelected, onSelect, disabled }: Product
       
       <div className="p-4 space-y-3">
         <div>
-          <Link to={`/products/${slug}`}>
+          <Link to={href}>
             <h3 className="font-semibold text-lg line-clamp-1 hover:text-primary transition-colors cursor-pointer">
               {name}
             </h3>
@@ -85,7 +87,7 @@ export function ProductCard({ product, isSelected, onSelect, disabled }: Product
           >
             {isSelected ? "Selected" : disabled ? `Max ${MAX_COMPARE_PRODUCTS} products` : "Select to Compare"}
           </Button>
-          <Link to={`/products/${slug}`}>
+          <Link to={href}>
             <Button variant="ghost" className="w-full gap-2">
               <ExternalLink className="w-4 h-4" />
               View Details

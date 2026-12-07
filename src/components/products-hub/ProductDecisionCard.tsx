@@ -10,6 +10,7 @@ import { RiskBadgeStrip } from "./RiskBadgeStrip";
 import { IntegrationMiniGraph } from "./IntegrationMiniGraph";
 import { PricingSignalBadge } from "./PricingSignalBadge";
 import { getProductImage } from "@/lib/productImages";
+import { catalogCanonicalPath } from "@/data/catalogCanonical";
 import type { HubProduct, DecisionCardData } from "./types";
 
 type MiniNode = { id: string; name: string; logoUrl?: string | null; connectionMethod: string; strength: number };
@@ -60,11 +61,11 @@ export function ProductDecisionCard({
       aria-label={`${product.productName} decision card`}
       role="link"
       tabIndex={0}
-      onClick={() => navigate(`/products/${product.productSlug}`)}
+      onClick={() => navigate(catalogCanonicalPath(product.productSlug))}
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
-          navigate(`/products/${product.productSlug}`);
+          navigate(catalogCanonicalPath(product.productSlug));
         }
       }}
     >
@@ -79,7 +80,7 @@ export function ProductDecisionCard({
           <div>
             <h3 className="font-semibold">
               <Link
-                to={`/products/${product.productSlug}`}
+                to={catalogCanonicalPath(product.productSlug)}
                 onClick={(e) => e.stopPropagation()}
                 className="hover:underline"
               >
@@ -148,7 +149,7 @@ export function ProductDecisionCard({
           aria-label={`Open decision engine for ${product.productName}`}
           onClick={(e) => {
             e.stopPropagation();
-            navigate(`/products/${product.productSlug}`);
+            navigate(catalogCanonicalPath(product.productSlug));
           }}
         >
           Open Decision Engine

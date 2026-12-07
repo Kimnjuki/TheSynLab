@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { Card, CardContent } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { catalogCanonicalPath } from "@/data/catalogCanonical";
 import type { PDPAlternative } from "./types";
 
 export function AlternativesStrip({ alternatives }: { alternatives: PDPAlternative[] }) {
@@ -11,7 +12,7 @@ export function AlternativesStrip({ alternatives }: { alternatives: PDPAlternati
       <ScrollArea className="w-full whitespace-nowrap">
         <div className="flex gap-3 pb-3">
           {alternatives.map((alt) => (
-            <Link key={alt._id} to={`/products/${alt.productSlug}`} aria-label={`Compare with ${alt.productName}`}>
+            <Link key={alt._id} to={catalogCanonicalPath(alt.productSlug)} aria-label={`Compare with ${alt.productName}`}>
               <Card className="w-[280px] border-primary/20 hover:border-primary/50 transition-colors">
                 <CardContent className="p-3">
                   <div className="flex items-start gap-3">

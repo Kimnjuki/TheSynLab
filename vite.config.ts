@@ -12,9 +12,27 @@ import {
   TOOL_META_OVERRIDES as SHARED_TOOL_META_OVERRIDES,
   CATEGORY_META_OVERRIDES,
 } from "./src/data/seoMetaOverrides";
-import { prefersToolCanonical, resolveGhostSlugPath } from "./src/data/catalogCanonical";
+import {
+  catalogCanonicalPath,
+  prefersToolCanonical,
+  resolveGhostSlugPath,
+} from "./src/data/catalogCanonical";
 
 const SITE_URL = "https://thesynlab.com";
+/** Real file in public/ — never use missing *-hero.jpg (crawl 404). */
+const DEFAULT_OG_IMAGE = `${SITE_URL}/best-ai-productivity-tools-2026.jpg`;
+
+/** Absolute asset URL for og:image / JSON-LD (Screaming Frog flags relative social images). */
+function absoluteAssetUrl(url?: string | null): string | undefined {
+  if (!url) return undefined;
+  const trimmed = url.trim();
+  if (!trimmed) return undefined;
+  if (/^https?:\/\//i.test(trimmed)) {
+    return trimmed.replace("://www.thesynlab.com", "://thesynlab.com");
+  }
+  if (trimmed.startsWith("//")) return `https:${trimmed}`;
+  return `${SITE_URL}${trimmed.startsWith("/") ? trimmed : `/${trimmed}`}`;
+}
 // SEO-1.4: ONE homepage title. This must stay byte-identical to:
 //   - index.html <title> and <og:title>/<twitter:title>
 //   - src/pages/Index.tsx MetaTags title
@@ -416,8 +434,12 @@ const staticMetaByRoute: Record<string, { title: string; description: string }> 
     description: "15+ pages of data — Trust Scores, integration cluster analysis, privacy policy tracker, and actionable vendor risk insights.",
   },
   "/products": {
-    title: "Products Hub | TheSynLab",
-    description: "Explore reviewed products with Trust Scores and Integration Scores. Smart home, AI tools, SaaS platforms.",
+    title: "Product Reviews & Trust Scores 2026 | TheSynLab",
+    description: "Browse lab-tested product reviews with Trust Scores and Integration Scores. Smart home, AI tools, SaaS platforms, and productivity software.",
+  },
+  "/hub/ai-tools": {
+    title: "AI & SaaS Tools Hub — Reviews, Comparisons & Alternatives | TheSynLab",
+    description: "Independent reviews, side-by-side comparisons, and curated alternatives for 80+ AI and SaaS tools. Trust-scored by TheSynLab so you choose the right tool faster.",
   },
   "/tools": {
     title: "Tools Hub | TheSynLab",
@@ -718,7 +740,7 @@ const buildStaticPagesMeta = (): StaticPageMeta[] => {
               sameAs: ["https://twitter.com/thesynlab", "https://www.linkedin.com/company/thesynlab"],
             }
           : undefined,
-        image: article.featuredImage,
+        image: absoluteAssetUrl(article.featuredImage) || DEFAULT_OG_IMAGE,
         keywords: article.tags?.length ? article.tags.join(", ") : undefined,
         articleSection: article.category || undefined,
         wordCount: article.wordCount || undefined,
@@ -774,7 +796,7 @@ const buildStaticPagesMeta = (): StaticPageMeta[] => {
       title: metaTitle,
       description: metaDescription,
       jsonLd: articleSchemas,
-      ogImage: article.featuredImage || `${SITE_URL}/best-ai-productivity-hero.jpg`,
+      ogImage: absoluteAssetUrl(article.featuredImage) || DEFAULT_OG_IMAGE,
     });
   }
 
@@ -858,7 +880,7 @@ const buildStaticPagesMeta = (): StaticPageMeta[] => {
       title: `${product.productName} Review ${year} — Trust Score ${product.trustScore}/10, Integrations & TCO | TheSynLab`,
       description: product.longDescription.slice(0, 155) + " Check Trust Score, Integration Score, and TCO analysis from TheSynLab.",
       jsonLd: schemas,
-      ogImage: `${SITE_URL}/best-ai-productivity-hero.jpg`,
+      ogImage: DEFAULT_OG_IMAGE,
     });
 
     // Alternatives page — CollectionPage + BreadcrumbList
@@ -944,7 +966,7 @@ const buildStaticPagesMeta = (): StaticPageMeta[] => {
           { name: `${aName} vs ${bName}` },
         ]),
       ],
-      ogImage: `${SITE_URL}/best-ai-productivity-hero.jpg`,
+      ogImage: DEFAULT_OG_IMAGE,
     });
   }
 
@@ -1013,7 +1035,7 @@ const buildStaticPagesMeta = (): StaticPageMeta[] => {
       title: `Best ${hubInfo.name} ${new Date().getFullYear()} — Trust Scores & Reviews | TheSynLab`,
       description: hubInfo.description,
       jsonLd: schemas,
-      ogImage: `${SITE_URL}/best-ai-productivity-hero.jpg`,
+      ogImage: DEFAULT_OG_IMAGE,
     });
   }
 
@@ -1485,10 +1507,18 @@ ${widgetCards}
   }
 
   if (route === "/products") {
+    const topProducts = STATIC_PRODUCTS
+      .filter((p) => !prefersToolCanonical(normalizeUrlSlug(p.productSlug)))
+      .slice(0, 24)
+      .map(
+        (p) =>
+          `<li><a href="${catalogCanonicalPath(p.productSlug)}"><b>${escapeHtml(p.productName)}</b></a> — Trust ${p.trustScore}/10 · Integration ${p.integrationScore}/10 · ${escapeHtml(p.description)}</li>`
+      )
+      .join("");
     return `<main style="${MAIN_STYLE}">
 <nav style="${NAV_STYLE}"><a href="/">TheSynLab</a> › Products</nav>
-<h1>Products Hub — Trust Scored &amp; Integration Rated</h1>
-<p>Browse our published product catalog (${STATIC_PRODUCTS.length} products in the current static snapshot) with Trust Scores and Integration Scores on a 0–10 scale. Covering smart home devices, SaaS platforms, AI tools, and developer infrastructure.</p>
+<h1>Product Reviews &amp; Trust Scores ${year}</h1>
+<p>Browse our published product catalog (${STATIC_PRODUCTS.length} products in the current static snapshot) with Trust Scores and Integration Scores on a 0–10 scale. Covering smart home devices, SaaS platforms, AI tools, and developer infrastructure. Every listing links to a full review with pros, cons, TCO, and alternatives.</p>
 <h2>Browse by Hub</h2>
 <ul>
 <li><a href="/hub/ai-tools"><b>AI &amp; SaaS Tools</b></a> — AI and SaaS tools scored for reliability, integrations, and ownership cost</li>
@@ -1496,7 +1526,38 @@ ${widgetCards}
 <li><a href="/hub/intelligent-home"><b>Intelligent Home</b></a> — Smart home hubs, voice assistants, sensors</li>
 <li><a href="/hub/hybrid-office"><b>Hybrid Office</b></a> — Collaboration, video conferencing, remote-work tools</li>
 </ul>
-<p><a href="/compare">Compare products side-by-side →</a> &nbsp;·&nbsp; <a href="/stack-builder">Build your stack →</a></p>
+<h2>Featured product reviews</h2>
+<ul>${topProducts}</ul>
+<p><a href="/compare">Compare products side-by-side →</a> &nbsp;·&nbsp; <a href="/stack-builder">Build your stack →</a> &nbsp;·&nbsp; <a href="/scoring-hub">Open the Scoring Hub →</a></p>
+</main>`;
+  }
+
+  if (route === "/hub/ai-tools") {
+    const cats = Object.entries(TOOL_CATEGORIES) as [string, { name: string; description: string }][];
+    const catList = cats
+      .slice(0, 12)
+      .map(([key, meta]) => {
+        const count = saasTools.filter((t) => t.category === key).length;
+        return `<li><a href="/best/${key}"><b>${escapeHtml(meta.name)}</b></a> — ${count} reviewed tools · ${escapeHtml(meta.description)}</li>`;
+      })
+      .join("");
+    const featured = saasTools
+      .filter((t) => t.kd <= 65 && t.volume >= 4400)
+      .slice(0, 12)
+      .map(
+        (t) =>
+          `<li><a href="/tool/${t.slug}"><b>${escapeHtml(t.name)}</b></a> — Trust ${t.trustScore}/5 · Integration ${t.integrationScore}/5 · ${escapeHtml(t.shortDescription)} · <a href="/tool/${t.slug}/alternatives">Alternatives</a></li>`
+      )
+      .join("");
+    return `<main style="${MAIN_STYLE}">
+<nav style="${NAV_STYLE}"><a href="/">TheSynLab</a> › Hubs › AI &amp; SaaS Tools</nav>
+<h1>AI &amp; SaaS Tools Hub ${year} — Reviews, Comparisons &amp; Alternatives</h1>
+<p>Independent reviews for ${saasTools.length}+ AI and SaaS tools. Every page includes Trust Score, Integration Score, ownership notes, and ranked alternatives so you can pick a stack without vendor marketing noise.</p>
+<h2>Browse by category</h2>
+<ul>${catList}</ul>
+<h2>Featured tools</h2>
+<ul>${featured}</ul>
+<p><a href="/alternatives">Browse all alternatives →</a> · <a href="/compare">Compare side-by-side →</a> · <a href="/methodology">How we score →</a></p>
 </main>`;
   }
 
@@ -1906,8 +1967,9 @@ ${winner ? `<h2>Quick verdict</h2><p><b>${escapeHtml(winner.name)}</b> ranks #1 
       const conItems = product.cons.map((c) => `<li>❌ ${escapeHtml(c)}</li>`).join("");
       const altLinks = product.alternativeSlugs.map((a) => {
         const alt = STATIC_PRODUCTS.find(p => p.productSlug === a);
-        const name = alt ? alt.productName : a;
-        const href = resolveGhostSlugPath(a) ?? `/products/${a}`;
+        const tool = saasTools.find((t) => t.slug === a);
+        const name = alt ? alt.productName : tool?.name ?? a;
+        const href = catalogCanonicalPath(a);
         return `<li><a href="${href}">${escapeHtml(name)}</a></li>`;
       }).join("");
       const bestForTags = product.bestFor.map((b) => `<span style="background:#e0e7ff;padding:2px 8px;border-radius:12px;font-size:.85rem;margin-right:4px">${escapeHtml(b)}</span>`).join("");
@@ -1940,7 +2002,7 @@ ${winner ? `<h2>Quick verdict</h2><p><b>${escapeHtml(winner.name)}</b> ranks #1 
 <h2>Alternatives to ${escapeHtml(product.productName)}</h2>
 <p>Consider these alternatives to ${escapeHtml(product.productName)}:</p>
 <ul>${altLinks}</ul>
-<p><a href="/products/${product.productSlug}/alternatives">View all ${escapeHtml(product.productName)} alternatives →</a></p>
+<p><a href="/compare">Compare ${escapeHtml(product.productName)} side-by-side →</a> · <a href="/alternatives">Browse all alternatives →</a></p>
 <h2>Trust Score &amp; Integration Methodology</h2>
 <p>TheSynLab Trust Score evaluates privacy, security, vendor reputation, data practices, and ethical AI transparency. Our Integration Score measures API documentation quality, native integrations, automation platform support, cross-platform availability, and developer community strength. All scores are independently calculated and regularly reviewed.</p>
 <p><a href="/compare">Compare ${escapeHtml(product.productName)} with alternatives in TheSynLab Decision Studio →</a></p>
@@ -1957,13 +2019,7 @@ ${winner ? `<h2>Quick verdict</h2><p><b>${escapeHtml(winner.name)}</b> ranks #1 
   if (prodAltMatch) {
     const product = STATIC_PRODUCTS.find((p) => p.productSlug === normalizeUrlSlug(prodAltMatch[1]));
     if (product && product.alternativeSlugs.length > 0) {
-      const altLinkFor = (slug: string) => {
-        const ghost = resolveGhostSlugPath(slug);
-        if (ghost) return ghost;
-        return STATIC_PRODUCTS.some((p) => p.productSlug === slug)
-          ? `/products/${slug}`
-          : `/tool/${slug}`;
-      };
+      const altLinkFor = (slug: string) => catalogCanonicalPath(slug);
       const altNameFor = (slug: string) =>
         STATIC_PRODUCTS.find((p) => p.productSlug === slug)?.productName ??
         saasTools.find((t) => t.slug === slug)?.name ??
@@ -2053,7 +2109,7 @@ ${proConsBlock(productB, "b")}
 <h2>Choose ${bName} if…</h2>
 <ul>${productB.bestFor.slice(0, 4).map((x) => `<li>${escapeHtml(x)}</li>`).join("")}</ul>
 <h2>Full Reviews &amp; Next Steps</h2>
-<p><a href="/products/${productA.productSlug}">Read our full ${aName} review →</a> · <a href="/products/${productB.productSlug}">Read our full ${bName} review →</a></p>
+<p><a href="${catalogCanonicalPath(productA.productSlug)}">Read our full ${aName} review →</a> · <a href="${catalogCanonicalPath(productB.productSlug)}">Read our full ${bName} review →</a></p>
 <p><a href="/compare">Compare these tools side-by-side in TheSynLab Decision Studio →</a></p>
 </main>`;
     }
@@ -2128,8 +2184,8 @@ ${proConsBlock(productB, "b")}
 
 <h2>Best For</h2>
 <div style="display:flex;gap:2rem;flex-wrap:wrap;margin:1rem 0">
-<div style="flex:1;min-width:200px"><h3 style="margin:0 0 .5rem 0">${escapeHtml(aName)}</h3><p>${bestForAHtml}</p><p>${escapeHtml(prodA.longDescription.slice(0, 200))}... <a href="/products/${prodA.productSlug}">Read full review →</a></p></div>
-<div style="flex:1;min-width:200px"><h3 style="margin:0 0 .5rem 0">${escapeHtml(bName)}</h3><p>${bestForBHtml}</p><p>${escapeHtml(prodB.longDescription.slice(0, 200))}... <a href="/products/${prodB.productSlug}">Read full review →</a></p></div>
+<div style="flex:1;min-width:200px"><h3 style="margin:0 0 .5rem 0">${escapeHtml(aName)}</h3><p>${bestForAHtml}</p><p>${escapeHtml(prodA.longDescription.slice(0, 200))}... <a href="${catalogCanonicalPath(prodA.productSlug)}">Read full review →</a></p></div>
+<div style="flex:1;min-width:200px"><h3 style="margin:0 0 .5rem 0">${escapeHtml(bName)}</h3><p>${bestForBHtml}</p><p>${escapeHtml(prodB.longDescription.slice(0, 200))}... <a href="${catalogCanonicalPath(prodB.productSlug)}">Read full review →</a></p></div>
 </div>
 
 <h2>Verdict</h2>
@@ -2156,7 +2212,7 @@ ${relatedHtml.slice(0, 6).join("\n")}
     if (hub) {
       const hubProdcts = STATIC_PRODUCTS.filter((p) => p.hub === internalHubSlug);
       const prodList = hubProdcts
-        .map((p) => `<li><a href="/products/${p.productSlug}"><b>${escapeHtml(p.productName)}</b></a> — $${p.price}/${p.priceModel} · ${escapeHtml(p.description)}</li>`)
+        .map((p) => `<li><a href="${catalogCanonicalPath(p.productSlug)}"><b>${escapeHtml(p.productName)}</b></a> — $${p.price}/${p.priceModel} · ${escapeHtml(p.description)}</li>`)
         .join("");
       return `<main style="${MAIN_STYLE}">
 <nav style="${NAV_STYLE}"><a href="/">TheSynLab</a> › Hubs › ${escapeHtml(hub.name)}</nav>
@@ -2349,16 +2405,17 @@ const generateStaticHtmlPages = async (distDir: string) => {
       /<meta\s+property=["']og:url["'][^>]*>/i,
       `<meta property="og:url" content="${escapeHtml(canonical)}">`
     );
-    if (page.ogImage) {
+    {
+      const ogAbs = absoluteAssetUrl(page.ogImage) || DEFAULT_OG_IMAGE;
       html = upsertTag(
         html,
         /<meta\s+property=["']og:image["'][^>]*>/i,
-        `<meta property="og:image" content="${escapeHtml(page.ogImage)}">`
+        `<meta property="og:image" content="${escapeHtml(ogAbs)}">`
       );
       html = upsertTag(
         html,
         /<meta\s+name=["']twitter:image["'][^>]*>/i,
-        `<meta name="twitter:image" content="${escapeHtml(page.ogImage)}">`
+        `<meta name="twitter:image" content="${escapeHtml(ogAbs)}">`
       );
     }
     html = upsertTag(
