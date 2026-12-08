@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ArrowRight, BarChart2 } from "lucide-react";
 import { Link } from "react-router-dom";
+import { catalogCanonicalPath } from "@/data/catalogCanonical";
 
 interface CompetitorBenchmarkProps {
   productId: Id<"novaProducts">;
@@ -66,7 +67,7 @@ export function CompetitorBenchmark({ productId, productSlug }: CompetitorBenchm
                       {p.price != null ? `$${p.price}` : "N/A"}
                     </td>
                     <td className="py-2">
-                      <Link to={`/products/${p.productSlug}`}>
+                      <Link to={catalogCanonicalPath(p.productSlug)}>
                         <Button variant="ghost" size="icon" className="h-7 w-7">
                           <ArrowRight className="h-3 w-3" />
                         </Button>

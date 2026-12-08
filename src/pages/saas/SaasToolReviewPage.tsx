@@ -291,7 +291,7 @@ export default function SaasToolReviewPage() {
             <Card className={`border-2 ${verdict.color}`}>
               <CardHeader className="pb-3">
                 <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wide">
-                  TheSynLab Verdict
+                  {tool.name} Verdict
                 </CardTitle>
                 <p className={`text-lg font-bold ${verdict.color.split(" ")[0]}`}>
                   {verdict.label}
@@ -441,7 +441,7 @@ export default function SaasToolReviewPage() {
 
         {/* ── KEY FEATURES ─────────────────────────────── */}
         <section className="mb-10">
-          <h2 className="mb-4 text-2xl font-bold">Key Features</h2>
+          <h2 className="mb-4 text-2xl font-bold">{tool.name} Key Features</h2>
           <div className="grid gap-3 sm:grid-cols-2">
             {tool.keyFeatures.map((feature) => (
               <div

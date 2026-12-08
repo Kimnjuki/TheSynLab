@@ -422,7 +422,7 @@ Home Assistant wins on privacy purity and integration depth. HomeKit wins on sim
     id: 3,
     slug: "matter-protocol-explained-complete-guide",
     title: "Matter Protocol Explained: The Complete 2026 Guide",
-    seoTitle: "Matter Protocol Explained: The Complete 2026 Guide",
+    seoTitle: "Matter Protocol Explained — Complete 2026 Smart Home Guide",
     metaDescription: "What Matter means for your smart home, which devices support it, and how to get started without ripping out your current setup.",
     excerpt: "Matter promises universal smart home compatibility. We explain what it means for your setup, which devices support it, and how to get started.",
     content: `
@@ -4331,7 +4331,7 @@ The Thread networking protocol is the backbone that makes Matter devices respons
     id: 47,
     slug: "ultimate-guide-ai-tools-writing-long-reports",
     title: "The Ultimate Guide to AI Tools for Writing Long Reports",
-    seoTitle: "The Ultimate Guide to AI Tools for Writing Long Reports",
+    seoTitle: "AI Tools for Long Reports — Ultimate 2026 Writing Guide",
     metaDescription: "Learn how to use AI writing tools to write reports that maintain context across sections, cite relevant sources, and avoid errors common to generic chatbots.",
     excerpt: "Learn how to use AI writing tools to write reports that maintain context across sections, cite relevant sources, and avoid the errors that make chatbots unsuitable for serious writing tasks.",
     content: `

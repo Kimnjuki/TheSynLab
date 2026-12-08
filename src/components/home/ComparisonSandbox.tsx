@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { catalogCanonicalPath } from "@/data/catalogCanonical";
 import { saasTools } from "@/data/saasTools";
 import { STATIC_PRODUCTS } from "@/data/staticProductData";
 import { Shield, ArrowRight, ChevronDown } from "lucide-react";
@@ -43,7 +44,7 @@ const allTools: CatalogItem[] = [
       integrationScore: p.integrationScore,
       costLabel: cost.costLabel,
       costNote: cost.costNote,
-      href: `/products/${p.productSlug}`,
+      href: catalogCanonicalPath(p.productSlug),
     };
   }),
 ];

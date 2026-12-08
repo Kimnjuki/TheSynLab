@@ -147,8 +147,8 @@ export default function ProductDetailPage() {
   };
 
   const canonical = `https://thesynlab.com/products/${details.productSlug}`;
-  const seoTitle = `${details.productName} Review ${new Date().getFullYear()} — Trust Score, Integrations & Workflow Verdict | TheSynLab`;
-  const seoDesc = `TheSynLab deep-dive on ${details.productName}: benchmarked trust score, integration depth, workflow recipes, and a clear verdict.`;
+  const seoTitle = `${details.productName} Review ${new Date().getFullYear()}: Trust Score & Verdict | TheSynLab`;
+  const seoDesc = `TheSynLab deep-dive on ${details.productName}: trust score, integration depth, ownership cost, and a clear buy/pass verdict.`;
 
   const featureList: string[] = Array.isArray(details.features)
     ? details.features.map((f: any) => (typeof f === "string" ? f : f?.name ?? "")).filter(Boolean)

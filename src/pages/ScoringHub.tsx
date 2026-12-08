@@ -17,7 +17,7 @@ export default function ScoringHub() {
   return (
     <div className="min-h-screen flex flex-col">
       <MetaTags
-        title="Trust Score Comparison 2026: Find the Best Software — TheSynLab Scoring Hub"
+        title="Trust Score Comparison 2026 | TheSynLab Scoring Hub"
         description="Compare catalog tools by Trust Score and Integration Score. Transparent methodology for productivity, design, automation, and SaaS tools — scores refresh when re-verified, not on a fixed weekly cadence."
         canonical="/scoring-hub"
         ogType="website"

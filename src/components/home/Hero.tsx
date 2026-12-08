@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Shield, CheckCircle2, Clock, Sparkles } from "lucide-react";
+import { catalogCanonicalPath } from "@/data/catalogCanonical";
 import { STATIC_PRODUCTS } from "@/data/staticProductData";
 
 /** Featured cards must use the same catalog snapshot as /products/:slug — never hard-coded sample scores. */
@@ -13,7 +14,7 @@ const featuredTools = FEATURED_SLUGS.map((slug) => {
     name: product.productName,
     slug: product.productSlug,
     trustScore: product.trustScore,
-    href: `/products/${product.productSlug}`,
+    href: catalogCanonicalPath(product.productSlug),
   };
 }).filter(Boolean) as Array<{
   name: string;

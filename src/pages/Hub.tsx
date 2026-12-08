@@ -28,6 +28,7 @@ import { HubPillarHeader } from "@/components/seo/HubPillarHeader";
 import { AdSlot } from "@/components/ads/AdSlot";
 import { HubFacetedFilters, useHubFilters, applyHubFilters } from "@/components/HubFacetedFilters";
 import { useAddToComparison } from "@/hooks/useAddToComparison";
+import { catalogCanonicalPath } from "@/data/catalogCanonical";
 import { getProductImage } from "@/lib/productImages";
 
 const HUB_LABELS: Record<string, string> = {
@@ -168,11 +169,14 @@ export default function Hub() {
               const comparing = isCompareSelected(p._id);
               return (
                 <Card key={p._id} className="overflow-hidden hover:shadow-lg transition-shadow">
-                  <Link to={`/products/${p.productSlug}`}>
+                  <Link to={catalogCanonicalPath(p.productSlug)}>
                     <div className="aspect-video bg-muted">
                       <img
                         src={getProductImage(p as any)}
                         alt={p.productName}
+                        title={p.productName}
+                        width={640}
+                        height={360}
                         loading="lazy"
                         className="w-full h-full object-cover"
                       />
@@ -183,7 +187,7 @@ export default function Hub() {
                       <Badge variant="secondary">{p.category ?? p.productType}</Badge>
                     </div>
                     <h2 className="font-semibold text-lg">
-                      <Link to={`/products/${p.productSlug}`} className="hover:underline">
+                      <Link to={catalogCanonicalPath(p.productSlug)} className="hover:underline">
                         {p.productName}
                       </Link>
                     </h2>
@@ -198,7 +202,7 @@ export default function Hub() {
                     </div>
                     <div className="flex gap-2">
                       <Button asChild size="sm" className="flex-1">
-                        <Link to={`/products/${p.productSlug}`}>
+                        <Link to={catalogCanonicalPath(p.productSlug)}>
                           View review <ExternalLink className="ml-2 h-4 w-4" />
                         </Link>
                       </Button>

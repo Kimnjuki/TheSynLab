@@ -445,6 +445,10 @@ const staticMetaByRoute: Record<string, { title: string; description: string }> 
     title: "Tools Hub | TheSynLab",
     description: "Interactive tools for stack building, comparison, compatibility, budget, and ROI analysis.",
   },
+  "/tools/budget-calculator": {
+    title: "Tech Budget Calculator — Plan Your Smart Home or Office Setup",
+    description: "Calculate the cost of your ideal tech setup. Budget planning for smart home, office, and productivity stacks with Trust Score context.",
+  },
   "/tools/compare": {
     title: "Compare Tech Products Side-by-Side | TheSynLab",
     description: "Compare any two or more products on trust score, integration score, TCO, and ecosystem fit.",
@@ -462,15 +466,15 @@ const staticMetaByRoute: Record<string, { title: string; description: string }> 
     description: "Calculate the exact return on investment of any tool, including hidden onboarding and migration costs.",
   },
   "/scoring-hub": {
-    title: "Trust Score Comparison 2026: Find the Best Software — TheSynLab Scoring Hub",
-    description: "Compare tools by Trust Score (0–10). Which email signature, design tool, or social media scheduler actually delivers? Real scores for Wisestamp, Photopea, SocialPilot, Outscraper and more from the published catalog.",
+    title: "Trust Score Comparison 2026 | TheSynLab Scoring Hub",
+    description: "Compare tools by Trust Score (0–10). Lab-tested scores for SaaS, AI, and productivity software from the published catalog.",
   },
   "/hubs": {
     title: "Product Hubs – AI Tools, Smart Home, SaaS & More | TheSynLab",
     description: "Browse all TheSynLab product hubs. Every hub scored for trust, integration depth, TCO, and vendor risk.",
   },
   "/decision-studio": {
-    title: "Decision Studio – SaaS Decision Tool & Software ROI Calculator | TheSynLab",
+    title: "Decision Studio — SaaS ROI & TCO Calculator | TheSynLab",
     description: "Interactive decision lab: ROI calculator, 3-year TCO analysis, vendor risk scoring, what-if simulations, and migration planning.",
   },
   "/workflows": {
@@ -877,8 +881,10 @@ const buildStaticPagesMeta = (): StaticPageMeta[] => {
 
     pages.push({
       route: productRoute,
-      title: `${product.productName} Review ${year} — Trust Score ${product.trustScore}/10, Integrations & TCO | TheSynLab`,
-      description: product.longDescription.slice(0, 155) + " Check Trust Score, Integration Score, and TCO analysis from TheSynLab.",
+      title: `${product.productName} Review ${year}: Trust Score ${product.trustScore}/10 | TheSynLab`,
+      description: truncateMetaDescription(
+        `${product.longDescription} Trust ${product.trustScore}/10, Integration ${product.integrationScore}/10, and TCO from TheSynLab.`
+      ),
       jsonLd: schemas,
       ogImage: DEFAULT_OG_IMAGE,
     });
@@ -895,8 +901,10 @@ const buildStaticPagesMeta = (): StaticPageMeta[] => {
       // still crawl and honor the robots directive. Prefer /tool/:slug/alternatives.
       pages.push({
         route: altRoute,
-        title: `Top ${altCount} ${product.productName} Alternatives ${year} — Ranked by Trust Score | TheSynLab`,
-        description: `Looking beyond ${product.productName}? Compare ${altCount} vetted alternatives by Trust Score (baseline ${product.trustScore}/10), Integration Score, and real annual TCO — with pros, cons, and best-fit verdicts.`,
+        title: `Top ${altCount} ${product.productName} Alternatives ${year} | TheSynLab`,
+        description: truncateMetaDescription(
+          `Looking beyond ${product.productName}? Compare ${altCount} vetted alternatives by Trust Score (baseline ${product.trustScore}/10), Integration Score, and annual TCO.`
+        ),
         noindex: true,
         jsonLd: [
           {
@@ -1032,8 +1040,8 @@ const buildStaticPagesMeta = (): StaticPageMeta[] => {
 
     pages.push({
       route: hubRoute,
-      title: `Best ${hubInfo.name} ${new Date().getFullYear()} — Trust Scores & Reviews | TheSynLab`,
-      description: hubInfo.description,
+      title: `Best ${hubInfo.name} ${new Date().getFullYear()} | Trust Scores & Reviews`,
+      description: truncateMetaDescription(hubInfo.description),
       jsonLd: schemas,
       ogImage: DEFAULT_OG_IMAGE,
     });
@@ -1308,6 +1316,16 @@ const extractHowToSteps = (md: string): { name: string; text: string }[] => {
   return steps;
 };
 
+/** Page templates already emit <h1>, so markdown `#` demotes to h2; `##` stays h2. */
+const mdHeadingLevel = (hashes: string): number =>
+  Math.min(Math.max(hashes.length, 2), 6);
+
+const truncateMetaDescription = (text: string, max = 155): string => {
+  const cleaned = text.replace(/\s+/g, " ").trim();
+  if (cleaned.length <= max) return cleaned;
+  return `${cleaned.slice(0, max - 1).replace(/\s+\S*$/, "").trimEnd()}…`;
+};
+
 const mdToHtml = (md: string, maxChars = 8000): string => {
   const limited = md.slice(0, maxChars);
   const lines: string[] = [];
@@ -1322,7 +1340,7 @@ const mdToHtml = (md: string, maxChars = 8000): string => {
     const h = line.match(/^(#{1,6})\s+(.*)/);
     if (h) {
       if (inList) { lines.push("</ul>"); inList = false; }
-      const level = Math.min(h[1].length + 1, 4);
+      const level = mdHeadingLevel(h[1]);
       const text = h[2];
       const id = escapeHtml(text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""));
       lines.push(`<h${level} id="${id}">${escapeHtml(text)}</h${level}>`);
@@ -1338,9 +1356,10 @@ const mdToHtml = (md: string, maxChars = 8000): string => {
     const img = line.match(/^!\[(.*?)\]\((.*?)\)$/);
     if (img) {
       if (inList) { lines.push("</ul>"); inList = false; }
-      const alt = escapeHtml(img[1]);
-      const src = escapeHtml(img[2]);
-      lines.push(`<p><img src="${src}" alt="${alt}" style="max-width:100%;height:auto;border-radius:8px;margin:1rem 0" loading="lazy" /></p>`);
+      const alt = escapeHtml(img[1] || "TheSynLab illustration");
+      const absSrc = absoluteAssetUrl(img[2]) || img[2];
+      const src = escapeHtml(absSrc);
+      lines.push(`<p><img src="${src}" alt="${alt}" title="${alt}" width="1200" height="675" style="max-width:100%;height:auto;border-radius:8px;margin:1rem 0" loading="lazy" decoding="async" /></p>`);
       continue;
     }
     if (inList) { lines.push("</ul>"); inList = false; }
@@ -1370,7 +1389,10 @@ const buildStaticBodyHtml = (route: string): string => {
 <nav style="${NAV_STYLE}"><a href="/">TheSynLab</a> › Blog</nav>
 <h1>Tech Blog &amp; Reviews</h1>
 <p>In-depth reviews, comparisons, and workflow guides for SaaS tools, AI products, smart home devices, and productivity software — all independently scored.</p>
+<h2>Latest reviews and guides</h2>
 <ul style="list-style:none;padding:0">${articleLinks}</ul>
+<h2>How to use this archive</h2>
+<p>Start with a Trust Score comparison, then open the full lab notes for evidence, TCO, and alternatives. Prefer <a href="/hub/ai-tools">AI Tools hub</a> or <a href="/products">Products</a> when you need a scored shortlist instead of a long-form guide.</p>
 </main>`;
   }
 
@@ -1587,9 +1609,11 @@ ${widgetCards}
     return `<main style="${MAIN_STYLE}">
 <nav style="${NAV_STYLE}"><a href="/">TheSynLab</a> › Compare</nav>
 <h1>Compare Tech Products Side-by-Side</h1>
-<p>Select any two to four products to compare trust score, integration depth, 3-year TCO, vendor risk, and ecosystem compatibility — all on one page.</p>
+<p>Select any two to four products to compare trust score, integration depth, 3-year TCO, vendor risk, and ecosystem compatibility — all on one page. Comparisons use the published TheSynLab catalog so scores stay consistent with individual reviews.</p>
 <h2>Popular Comparisons</h2>
 <ul>${toolLinks}</ul>
+<h2>How to run a fair comparison</h2>
+<p>Match tools in the same job-to-be-done, then compare Trust Score first, Integration Score second, and ownership cost last. If two tools are within 0.5 points, prefer the one with clearer privacy controls and exit path. Use <a href="/stack-builder">Stack Builder</a> when fit with your existing apps matters more than a single score.</p>
 <p>Use the comparison bar: click <b>+ Compare</b> on any product card, then hit <b>Compare Now</b>.</p>
 </main>`;
   }
@@ -1599,15 +1623,34 @@ ${widgetCards}
     return `<main style="${MAIN_STYLE}">
 <nav style="${NAV_STYLE}"><a href="/">TheSynLab</a> › Stack Builder</nav>
 <h1>Tech Stack Builder</h1>
-<p>Assemble your ideal tech stack and instantly get: ecosystem compatibility scores, 3-year TCO delta vs your current tools, AI-generated integration notes, and a printable stack summary.</p>
+<p>Assemble your ideal tech stack and instantly get: ecosystem compatibility scores, 3-year TCO delta vs your current tools, AI-generated integration notes, and a printable stack summary. The builder uses the same Trust Score and Integration Score data published on every TheSynLab review.</p>
 <h2>How It Works</h2>
 <ul>
-<li>Search and add tools to your stack canvas</li>
+<li>Search and add tools to your stack canvas from the published catalog</li>
 <li>See real-time compatibility scores between selected tools</li>
-<li>Get AI-generated warnings about integration gaps</li>
+<li>Get warnings about integration gaps, duplicate categories, and weak privacy pairs</li>
 <li>Export your stack as a shareable summary or migration roadmap</li>
 </ul>
-<p><a href="/decision-studio">Decision Studio →</a> for ROI and TCO analysis alongside stack building.</p>
+<h2>What you should decide before you build</h2>
+<p>Clarify team size, must-have integrations, and privacy constraints first. Then shortlist candidates in <a href="/compare">Compare</a> and validate ownership cost in the <a href="/tools/budget-calculator">Budget Calculator</a>. Stack Builder is for fit — not a substitute for reading the lab notes on each tool.</p>
+<h2>Related decision tools</h2>
+<p><a href="/decision-studio">Decision Studio →</a> for ROI and TCO analysis · <a href="/scoring-hub">Scoring Hub →</a> for methodology · <a href="/hub/ai-tools">AI Tools hub →</a></p>
+</main>`;
+  }
+
+  if (route === "/tools/budget-calculator") {
+    return `<main style="${MAIN_STYLE}">
+<nav style="${NAV_STYLE}"><a href="/">TheSynLab</a> › Tools › Budget Calculator</nav>
+<h1>Tech Budget Calculator</h1>
+<p>Estimate the cost of a smart home, hybrid office, or SaaS stack before you buy. Pair seat quotes with Trust Score context so a cheap tool that fails privacy or integration tests does not win by sticker price alone.</p>
+<h2>What this calculator covers</h2>
+<ul>
+<li>Hardware and subscription line items for common TheSynLab categories</li>
+<li>Per-seat and household budget scenarios</li>
+<li>Links into scored reviews when you need evidence beyond price</li>
+</ul>
+<h2>How to use the results</h2>
+<p>Treat the output as a planning envelope, then validate finalists with <a href="/compare">side-by-side comparison</a> and the <a href="/stack-builder">Stack Builder</a>. For methodology on Trust Score and Integration Score, see the <a href="/scoring-hub">Scoring Hub</a>.</p>
 </main>`;
   }
 
@@ -1692,7 +1735,7 @@ ${widgetCards}
     return `<main style="${MAIN_STYLE}">
 <nav style="${NAV_STYLE}"><a href="/">TheSynLab</a> › Scoring Hub</nav>
 <h1>Scoring &amp; Decision Hub</h1>
-<p>Transparent methodology, ecosystem fit analysis, curated stacks, and personalized recommendations powered by TheSynLab Trust &amp; Integration Scores.</p>
+<p>Transparent methodology, ecosystem fit analysis, curated stacks, and personalized recommendations powered by TheSynLab Trust &amp; Integration Scores. Use this hub when you need to interpret a score — not just read a marketing claim.</p>
 <h2>What We Score</h2>
 <ul>
 <li><b>Trust Score (0–10)</b> — Reliability, privacy practices, transparency, SLA track record, security posture</li>
@@ -1700,11 +1743,14 @@ ${widgetCards}
 <li><b>Ownership cost</b> — Annual seat quotes plus optional 36-month TCO scenarios (seats, labor, exit cost)</li>
 <li><b>Vendor Risk Profile</b> — Lock-in risk, data portability, GDPR readiness, financial stability</li>
 </ul>
+<h2>How to read a Trust Score</h2>
+<p>Scores at 8.0+ are strong defaults for most teams. 7.0–7.9 usually need a clear fit reason. Below 7.0 means you should demand compensating controls or pick an alternative. Full protocol details live on the <a href="/methodology">methodology page</a>.</p>
 <h2>Decision Tools</h2>
 <ul>
 <li><a href="/decision-studio">Decision Studio</a> — ROI calculator, TCO modeler, what-if simulations</li>
 <li><a href="/stack-builder">Stack Builder</a> — Compatibility scoring and integration gap analysis</li>
 <li><a href="/compare">Compare Tools</a> — Side-by-side comparison on all score dimensions</li>
+<li><a href="/tools/budget-calculator">Budget Calculator</a> — Planning envelope before you commit budget</li>
 </ul>
 </main>`;
   }
@@ -1771,9 +1817,9 @@ ${widgetCards}
 <p style="font-size:1.1rem">${escapeHtml(tool.tagline)}</p>
 <p>${escapeHtml(tool.shortDescription)}</p>
 <p>${escapeHtml(toolDesc)}</p>
-<section><h2>TheSynLab Verdict</h2><p><b>Trust Score:</b> ${tool.trustScore}/5 &nbsp;·&nbsp; <b>Integration Score:</b> ${tool.integrationScore}/5 &nbsp;·&nbsp; <b>Verdict:</b> ${verdict}</p></section>
-<section><h2>Pricing</h2><p>${tool.pricing.hasFree ? "Free plan available. " : ""}Starting at <b>${escapeHtml(tool.pricing.startingPrice)}</b>. ${escapeHtml(tool.pricing.pricingModel)}.</p></section>
-<section><h2>Key Features</h2><ul>${li(tool.keyFeatures)}</ul></section>
+<section><h2>${escapeHtml(tool.name)} Verdict</h2><p><b>Trust Score:</b> ${tool.trustScore}/5 &nbsp;·&nbsp; <b>Integration Score:</b> ${tool.integrationScore}/5 &nbsp;·&nbsp; <b>Verdict:</b> ${verdict}</p></section>
+<section><h2>${escapeHtml(tool.name)} Pricing</h2><p>${tool.pricing.hasFree ? "Free plan available. " : ""}Starting at <b>${escapeHtml(tool.pricing.startingPrice)}</b>. ${escapeHtml(tool.pricing.pricingModel)}.</p></section>
+<section><h2>${escapeHtml(tool.name)} Key Features</h2><ul>${li(tool.keyFeatures)}</ul></section>
 <section><h2>Best For</h2><ul>${li(tool.bestFor)}</ul></section>
 <section><h2>Pros</h2><ul>${li(tool.pros)}</ul></section>
 <section><h2>Cons</h2><ul>${li(tool.cons)}</ul></section>
@@ -1796,13 +1842,24 @@ ${widgetCards}
           `<li><a href="/tool/${a.slug}"><b>${escapeHtml(a.name)}</b></a> — Trust Score ${a.trustScore}/5 · Integration Score ${a.integrationScore}/5 · ${escapeHtml(a.shortDescription)}</li>`
         )
         .join("");
+      const whySwitch = tool.cons?.length
+        ? `<h2>Why teams look beyond ${escapeHtml(tool.name)}</h2><ul>${li(tool.cons.slice(0, 4))}</ul>`
+        : `<h2>Why teams look beyond ${escapeHtml(tool.name)}</h2><p>Common switch triggers are pricing at scale, weaker privacy controls, or missing native integrations with the rest of the stack.</p>`;
+      const keepIf = tool.bestFor?.length
+        ? `<h2>When ${escapeHtml(tool.name)} is still the better pick</h2><ul>${li(tool.bestFor.slice(0, 4))}</ul>`
+        : "";
       return `<main style="${MAIN_STYLE}">
 <nav style="${NAV_STYLE}"><a href="/">TheSynLab</a> › <a href="/hub/ai-tools">AI Tools</a> › <a href="/tool/${tool.slug}">${escapeHtml(tool.name)}</a> › Alternatives</nav>
 <h1>Best Alternatives to ${escapeHtml(tool.name)} (${year})</h1>
 <p>${escapeHtml(tool.shortDescription)}</p>
-<p>Independent comparison of the top ${escapeHtml(tool.name)} alternatives, ranked by Trust Score and Integration Score with side-by-side TCO analysis.</p>
+<p>Independent comparison of the top ${escapeHtml(tool.name)} alternatives, ranked by Trust Score and Integration Score. Use this page to shortlist replacements before you migrate data or rewrite workflows.</p>
+${whySwitch}
+${keepIf}
+<h2>${escapeHtml(tool.name)} alternatives ranked</h2>
 <ul>${altsHtml}</ul>
-<p><a href="/tool/${tool.slug}">← Back to ${escapeHtml(tool.name)} full review</a></p>
+<h2>How we ranked these alternatives</h2>
+<p>Every option uses the same Trust Score and Integration Score methodology as the full ${escapeHtml(tool.name)} review. We prioritize privacy, vendor reliability, API quality, and automation fit — not paid placement. Compare finalists in <a href="/compare">Decision Studio</a> before switching.</p>
+<p><a href="/tool/${tool.slug}">← Back to ${escapeHtml(tool.name)} full review</a> · <a href="/hub/ai-tools">Browse AI tools hub →</a></p>
 </main>`;
     }
   }
@@ -1845,7 +1902,7 @@ ${widgetCards}
       // Build FAQ section (prerendered for AI crawlers)
       const faqHtml = faqs.length >= 1
         ? `<div style="background:#faf5ff;border:1px solid #e9d5ff;padding:1rem;margin:1.5rem 0;border-radius:4px">
-<h2 style="margin:0 0 .75rem 0;font-size:1.1rem">❓ Frequently Asked Questions</h2>
+<h2 style="margin:0 0 .75rem 0;font-size:1.1rem">FAQ: ${escapeHtml(article.title.slice(0, 72))}</h2>
 ${faqs.slice(0, 5).map(faq =>
           `<div style="margin-bottom:.75rem;padding-bottom:.75rem;border-bottom:1px solid #e9d5ff">
 <p style="margin:0 0 .25rem 0;font-weight:bold">${escapeHtml(faq.question)}</p>
@@ -1975,7 +2032,7 @@ ${winner ? `<h2>Quick verdict</h2><p><b>${escapeHtml(winner.name)}</b> ranks #1 
       const bestForTags = product.bestFor.map((b) => `<span style="background:#e0e7ff;padding:2px 8px;border-radius:12px;font-size:.85rem;margin-right:4px">${escapeHtml(b)}</span>`).join("");
       return `<main style="${MAIN_STYLE}">
 <nav style="${NAV_STYLE}"><a href="/">TheSynLab</a> › <a href="/products">Products</a> › ${escapeHtml(product.productName)}</nav>
-<h1>${escapeHtml(product.productName)} Review ${year} — Trust Score ${product.trustScore}/10, Integrations &amp; TCO</h1>
+<h1>${escapeHtml(product.productName)} Review ${year}</h1>
 <p>${escapeHtml(product.longDescription)}</p>
 <div style="display:flex;gap:2rem;flex-wrap:wrap;margin:1.5rem 0">
 <div style="background:#f0fdf4;border:1px solid #bbf7d0;padding:1rem;border-radius:8px;flex:1;min-width:150px">
@@ -1992,9 +2049,9 @@ ${winner ? `<h2>Quick verdict</h2><p><b>${escapeHtml(winner.name)}</b> ranks #1 
 </div>
 </div>
 <p>${bestForTags}</p>
-<h2>Key Features</h2>
+<h2>${escapeHtml(product.productName)} Key Features</h2>
 <ul>${featureItems}</ul>
-<h2>Pros &amp; Cons</h2>
+<h2>${escapeHtml(product.productName)} Pros &amp; Cons</h2>
 <div style="display:flex;gap:2rem;flex-wrap:wrap">
 <div style="flex:1;min-width:200px"><h3>Pros</h3><ul>${proItems}</ul></div>
 <div style="flex:1;min-width:200px"><h3>Cons</h3><ul>${conItems}</ul></div>
@@ -2216,11 +2273,14 @@ ${relatedHtml.slice(0, 6).join("\n")}
         .join("");
       return `<main style="${MAIN_STYLE}">
 <nav style="${NAV_STYLE}"><a href="/">TheSynLab</a> › Hubs › ${escapeHtml(hub.name)}</nav>
-<h1>Best ${escapeHtml(hub.name)} (${year}) — Trust Scores &amp; Reviews</h1>
+<h1>Best ${escapeHtml(hub.name)} (${year})</h1>
 <p>${escapeHtml(hub.description)}</p>
-<h2>Reviewed Products</h2>
-<ul>${prodList}</ul>
-<p><a href="/products">Browse all products →</a> · <a href="/compare">Compare products →</a></p>
+<h2>How we shortlist ${escapeHtml(hub.name)}</h2>
+<p>Every product below is scored with the same Trust Score and Integration Score methodology. We prioritize privacy, reliability, and stack fit over feature count. Use this hub to shortlist, then open individual reviews for evidence and TCO.</p>
+<h2>Reviewed products in ${escapeHtml(hub.name)}</h2>
+<ul>${prodList || "<li>Catalog entries for this hub are refreshing — browse <a href=\"/products\">all products</a> meanwhile.</li>"}</ul>
+<h2>Next steps</h2>
+<p><a href="/compare">Compare finalists side-by-side →</a> · <a href="/stack-builder">Check stack fit →</a> · <a href="/scoring-hub">Read the scoring methodology →</a></p>
 </main>`;
     }
   }
