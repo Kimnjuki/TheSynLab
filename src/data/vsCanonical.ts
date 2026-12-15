@@ -19,14 +19,18 @@ export const VS_CANONICAL_PAIRS: ReadonlyArray<readonly [string, string]> = [
   ["todoist", "notion"],
   ["asana", "notion"],
   ["notion", "confluence"],
+  ["airtable", "notion"],
   ["slack", "discord"],
   ["slack", "teams"],
   ["zapier", "make"],
+  ["make", "n8n"],
   ["teams", "discord"],
   ["confluence", "clickup"],
   ["prowritingaid", "grammarly"],
   ["clickup", "zapier"],
   ["clickup", "make"],
+  ["canva", "figma"],
+  ["hubspot", "salesforce"],
 ];
 
 const pairKey = (a: string, b: string) => `${a}::${b}`;
@@ -38,10 +42,22 @@ for (const [a, b] of VS_CANONICAL_PAIRS) {
   canonicalByEitherOrder.set(pairKey(b, a), path);
 }
 
-// Union product↔alternative pairs (both must exist) so SPA redirects match build.
+// Union same-job product↔alternative pairs so SPA redirects match build.
+// Cross-subcategory hub-mesh pairs are excluded (see vite.config.ts).
 const staticSlugSet = new Set(STATIC_PRODUCTS.map((p) => p.productSlug));
+const productBySlug = new Map(STATIC_PRODUCTS.map((p) => [p.productSlug, p] as const));
 const isLiveCompareSlug = (slug: string) =>
   staticSlugSet.has(slug) && !resolveGhostSlugPath(slug);
+const isSameJobPair = (a: string, b: string) => {
+  const pa = productBySlug.get(a);
+  const pb = productBySlug.get(b);
+  return Boolean(
+    pa &&
+      pb &&
+      pa.category === pb.category &&
+      pa.subcategory === pb.subcategory
+  );
+};
 
 /** Live destination for a catalog slug (ghost hub, /tool, or /products). */
 function liveProductPath(slug: string): string | null {
@@ -61,6 +77,7 @@ for (const product of STATIC_PRODUCTS) {
       canonicalByEitherOrder.get(pairKey(a, b)) ||
       canonicalByEitherOrder.get(pairKey(b, a));
     if (existing) continue;
+    if (!isSameJobPair(a, b)) continue;
     const [left, right] = a <= b ? [a, b] : [b, a];
     const path = `/vs/${left}-vs-${right}`;
     canonicalByEitherOrder.set(pairKey(left, right), path);
@@ -71,6 +88,10 @@ for (const product of STATIC_PRODUCTS) {
 /** Extra GSC orphans → nearest real destination (product or vs). */
 const PRODUCT_VS_FALLBACKS: Record<string, string> = {
   "make-vs-ifttt": "/vs/zapier-vs-make",
+  "airtable-vs-tactiq": "/products/airtable",
+  "tactiq-vs-airtable": "/products/airtable",
+  "chatgpt-plus-vs-ifttt": "/products/chatgpt-plus",
+  "ifttt-vs-chatgpt-plus": "/products/chatgpt-plus",
   "github-vs-bitbucket": "/products/github",
   "github-vs-gitlab": "/products/github",
   "github-vs-sourcehut": "/products/github",

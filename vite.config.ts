@@ -190,29 +190,48 @@ const PREFERRED_COMPARE_PAIRS: [string, string][] = [
   ["todoist", "notion"],
   ["asana", "notion"],
   ["notion", "confluence"],
+  ["airtable", "notion"],
   ["slack", "discord"],
   ["slack", "teams"],
   ["zapier", "make"],
+  ["make", "n8n"],
   ["teams", "discord"],
   ["confluence", "clickup"],
   ["prowritingaid", "grammarly"],
   ["clickup", "zapier"],
   ["clickup", "make"],
+  ["canva", "figma"],
+  ["hubspot", "salesforce"],
 ];
 
 /** Undirected pair key so a-vs-b and b-vs-a collapse to one canonical direction. */
 const vsPairKey = (a: string, b: string) => [a, b].sort().join("\0");
 
-// Seed preferred directions, then union every product↔alternative pair where both
-// exist in STATIC_PRODUCTS. Stops /products/*-vs-* soft-404s after nginx rewrites
-// them to /vs/ (GSC "Excluded by noindex" from 404.html + loading shells).
+// Seed preferred directions, then union same-job product↔alternative pairs.
+// Hub-wide alt meshes (expandedProductsStatic HUB_ALT) otherwise invent
+// cross-subcategory pages like /vs/airtable-vs-tactiq and
+// /vs/chatgpt-plus-vs-ifttt — Google then picks a product URL as canonical
+// (GSC "Duplicate, Google chose different canonical than user").
 const comparePairMap = new Map<string, [string, string]>();
 for (const [a, b] of PREFERRED_COMPARE_PAIRS) {
   comparePairMap.set(vsPairKey(a, b), [a, b]);
 }
 const staticSlugSet = new Set(STATIC_PRODUCTS.map((p) => normalizeUrlSlug(p.productSlug)));
+const productBySlug = new Map(
+  STATIC_PRODUCTS.map((p) => [normalizeUrlSlug(p.productSlug), p] as const)
+);
 const isLiveCompareSlug = (slug: string) =>
   staticSlugSet.has(slug) && !resolveGhostSlugPath(slug);
+const isSameJobPair = (a: string, b: string) => {
+  const pa = productBySlug.get(a);
+  const pb = productBySlug.get(b);
+  return Boolean(
+    pa &&
+      pb &&
+      pa.category === pb.category &&
+      pa.subcategory === pb.subcategory
+  );
+};
 for (const product of STATIC_PRODUCTS) {
   const a = normalizeUrlSlug(product.productSlug);
   if (!isLiveCompareSlug(a)) continue;
@@ -220,10 +239,10 @@ for (const product of STATIC_PRODUCTS) {
     const b = normalizeUrlSlug(rawAlt);
     if (!isLiveCompareSlug(b) || a === b) continue;
     const key = vsPairKey(a, b);
-    if (!comparePairMap.has(key)) {
-      // Lexicographic default when no preferred direction is seeded.
-      comparePairMap.set(key, a <= b ? [a, b] : [b, a]);
-    }
+    if (comparePairMap.has(key)) continue;
+    if (!isSameJobPair(a, b)) continue;
+    // Lexicographic default when no preferred direction is seeded.
+    comparePairMap.set(key, a <= b ? [a, b] : [b, a]);
   }
 }
 const comparePairs: [string, string][] = Array.from(comparePairMap.values());
