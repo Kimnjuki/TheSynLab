@@ -1,44 +1,70 @@
 # Coolify: Show site on thesynlab.com
 
-If **Deployment is Finished** and the healthcheck is **healthy** but **thesynlab.com** does not load, the app is running but the domain is not attached or DNS is not pointing to the server.
+If **Deployment is Finished** and the healthcheck is **healthy** but **thesynlab.com** does not load (or still serves an old build), the container is running but **Traefik / DNS / Cloudflare** may not be pointing at it.
+
+## Critical: one app owns the domain
+
+`thesynlab.com` must be attached to **exactly one** Coolify application.
+
+Root cause of Dec 2026 “healthy deploy, stale public site”:
+
+| Resource | UUID prefix | Role |
+|---|---|---|
+| Canonical (keep) | `v3glhaytzhlsdichhktle7t4` | Receives GitHub `main` deploys (`fee73c7`+) |
+| Orphan (disabled) | `nzq4b2mi21nq64l70oc08mjc` | Old Nov build that still had Traefik `Host(thesynlab.com)` labels |
+
+Both containers registered the same Traefik Host rule. Traefik kept sending public traffic to the **old** app while Coolify healthchecked the **new** one.
+
+**Never** create a second TheSynLab app with the same FQDN. If you recreate the app, remove domains from the old one first (or delete it).
+
+Host guard (runs every 5 minutes on the server):
+
+```bash
+/usr/local/bin/thesynlab-route-guard.sh
+# source of truth in repo: scripts/coolify-route-guard.sh
+```
 
 ## 1. Add the domain in Coolify
 
-1. Open your **TheSynLab** application in Coolify.
-2. Go to the **Domains** / **FQDN** section (sometimes under **Configuration** or **Settings**).
-3. Add:
-   - **thesynlab.com**
-   - **www.thesynlab.com** (if you want both)
-4. Save. Coolify (Traefik) will route requests for these hosts to your container and will request a Let’s Encrypt certificate for HTTPS.
+1. Open the **canonical** TheSynLab application (`v3glhayt…` / “the-syn-lab”).
+2. Go to **Domains** / **FQDN**.
+3. Add only:
+   - `thesynlab.com`
+   - `www.thesynlab.com`
+4. Confirm no other running container’s labels contain `Host(\`thesynlab.com\`)`.
 
-## 2. Point DNS to the Coolify server
+## 2. Point DNS (Cloudflare)
 
-At your domain registrar (where you bought thesynlab.com):
+- Proxied **A** `@` / `www` → Coolify server public IP (`169.58.3.171`).
+- After domain cutovers, **purge Cloudflare cache** for `robots.txt` (and HTML if needed). Cloudflare was serving `Cf-Cache-Status: HIT` with `max-age=14400` on stale robots while origin was already correct.
 
-- **A record**  
-  - **Name:** `@` (or `thesynlab.com`)  
-  - **Value:** Your Coolify server’s **public IP**
-- **A or CNAME for www**  
-  - **Name:** `www`  
-  - **Value:** Same **public IP** (A) or `thesynlab.com` (CNAME)
+## 3. Prove the public edge (do not trust healthcheck alone)
 
-Wait 5–60 minutes for DNS to propagate. Test with:
+Coolify healthchecks hit the **new container directly**. That can pass while Traefik still routes the hostname elsewhere.
 
-```bash
-ping thesynlab.com
+```powershell
+./scripts/smoke-public-origin.ps1
 ```
 
-The IP should match your Coolify server.
+Expect:
 
-## 3. Check ports and proxy
+- Origin + public `/deploy.json` → `"app": "v3glhaytzhlsdichhktle7t4"`
+- `/vs/figma-vs-canva` → **301** → `/vs/canva-vs-figma`
+- `/tools/compatibility-checker` → **301** → `/tools/compatibility`
+- robots must **Allow** `/tools/compatibility-checker` (never Disallow)
 
-- Server firewall: allow **80** (HTTP) and **443** (HTTPS).
-- In Coolify, the app should be set to use the **Coolify proxy** (default), so external 80/443 go to Traefik, which forwards to your container’s port 80.
+## 4. Proxy / ports
 
-## 4. If it still doesn’t load
+- Firewall: **80** / **443**
+- App uses Coolify proxy (Traefik) → container port **80**
 
-- **“Connection refused” or “Cannot connect”** → DNS not pointing to the server, or firewall blocking 80/443.
-- **“502 Bad Gateway”** → Proxy can’t reach the container; check container is running and healthcheck is healthy.
-- **Blank page / wrong site** → Hard refresh (Ctrl+F5) or clear cache; confirm the correct FQDN is set for this app in Coolify.
+## 5. Symptom → cause
 
-After adding the FQDN and DNS, use **https://thesynlab.com** (or **https://www.thesynlab.com**). Coolify will redirect HTTP to HTTPS once the certificate is issued.
+| Symptom | Likely cause |
+|---|---|
+| Coolify healthy, public still old robots / soft 404s | Duplicate Traefik Host (second app) |
+| Origin OK, public robots Nov/`Disallow` | Cloudflare cache on `/robots.txt` — purge |
+| 502 | Proxy cannot reach container |
+| Blank / wrong site | Wrong FQDN on app, or duplicate Host |
+
+After FQDN + DNS, use `https://thesynlab.com`.
