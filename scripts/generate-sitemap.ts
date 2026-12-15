@@ -144,9 +144,6 @@ const indexableProducts = STATIC_PRODUCTS.filter(
 const productRoutes = indexableProducts.map(
   (p) => `/products/${normalizeUrlSlug(p.productSlug)}`
 );
-const productAltRoutes = indexableProducts
-  .filter((p) => p.alternativeSlugs.length > 0)
-  .map((p) => `/products/${normalizeUrlSlug(p.productSlug)}/alternatives`);
 const hubRoutes = Object.keys(HUB_SLUGS)
   .filter((slug) => !LEGACY_URL_REDIRECTS[`/hub/${slug}`])
   .map((slug) => `/hub/${normalizeUrlSlug(slug)}`);
@@ -183,7 +180,7 @@ const prerenderRoutes = Array.from(
       `/tool/${tool.slug}/alternatives`,
     ]),
     ...productRoutes,
-    ...productAltRoutes,
+    // /products/*/alternatives are nginx 301s — never sitemap
     ...vsRoutes,
     ...hubRoutes,
     ...Object.keys(BEST_OF_LISTS).map((useCase) => `/best/${useCase}`),

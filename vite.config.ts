@@ -132,7 +132,7 @@ const CANONICAL_ALIASES: Record<string, string> = {
   "/tools/quiz": "/stack-quiz",
 };
 
-/** Thin /products/:slug/alternatives templates — keep crawlable for noindex, drop from sitemap. */
+/** Legacy /products/:slug/alternatives — nginx 301s to the parent PDP; never prerender/sitemap. */
 const isProductAlternativesRoute = (route: string) =>
   /^\/products\/[^/]+\/alternatives$/.test(route);
 
@@ -171,9 +171,9 @@ const indexableProducts = STATIC_PRODUCTS.filter((p) => {
   return !prefersToolCanonical(slug) && !resolveGhostSlugPath(slug);
 });
 const productRoutes = indexableProducts.map((p) => `/products/${normalizeUrlSlug(p.productSlug)}`);
-const productAltRoutes = indexableProducts
-  .filter((p) => p.alternativeSlugs.length > 0)
-  .map((p) => `/products/${normalizeUrlSlug(p.productSlug)}/alternatives`);
+// Do NOT prerender /products/:slug/alternatives — those shells were noindex and
+// filled GSC "Excluded by ‘noindex’ tag". nginx 301s them to the parent PDP;
+// indexable alternatives live at /tool/:slug/alternatives when that catalog owns the slug.
 const hubRoutes = Object.keys(HUB_SLUGS)
   // Skip legacy underscore hub slugs — those routes are canonical at their
   // hyphenated counterpart (deduped via staticRoutes' explicit entries below and
@@ -255,9 +255,8 @@ const dynamicRoutes = [
   ...blogArticles.map((article) => `/blog/${article.slug}`),
   ...saasTools.flatMap((tool) => [`/tool/${tool.slug}`, `/tool/${tool.slug}/alternatives`]),
   ...productRoutes,
-  ...productAltRoutes,
-  // /products/:a-vs-:b duplicates /vs/:a-vs-:b — excluded from prerender/sitemap;
-  // nginx + ProductDetailPage 301 to the canonical /vs/ pair instead.
+  // /products/:a-vs-:b and /products/*/alternatives are nginx 301s only — never prerender
+  // (historical noindex HTML caused GSC "Excluded by ‘noindex’ tag" at scale).
   ...vsRoutes,
   ...hubRoutes,
   ...Object.keys(BEST_OF_LISTS).map((useCase) => `/best/${useCase}`),
@@ -912,40 +911,7 @@ const buildStaticPagesMeta = (): StaticPageMeta[] => {
       ogImage: DEFAULT_OG_IMAGE,
     });
 
-    // Alternatives page — CollectionPage + BreadcrumbList
-    // NOTE (/products vs /tool): both template families exist for some tools; the
-    // /products variant is data-catalog-driven (Trust Score + TCO deep dive) while
-    // /tool is AI-tools-hub-driven — titles/descriptions must NOT be identical or
-    // Google will treat one as a duplicate of the other (audit: 13 dup-desc pairs).
-    if (product.alternativeSlugs.length > 0) {
-      const altRoute = `/products/${normalizeUrlSlug(product.productSlug)}/alternatives`;
-      const altCount = product.alternativeSlugs.length;
-      // Thin templated alts: prerender with noindex (sitemap-excluded) so Google can
-      // still crawl and honor the robots directive. Dual-catalog alts 301 to /tool/:slug.
-      pages.push({
-        route: altRoute,
-        title: `Top ${altCount} ${product.productName} Alternatives ${year} | TheSynLab`,
-        description: truncateMetaDescription(
-          `Looking beyond ${product.productName}? Compare ${altCount} vetted alternatives by Trust Score (baseline ${product.trustScore}/10), Integration Score, and annual TCO.`
-        ),
-        noindex: true,
-        jsonLd: [
-          {
-            "@context": "https://schema.org",
-            "@type": "CollectionPage",
-            name: `Best ${product.productName} Alternatives`,
-            description: `${altCount} hand-tested ${product.productName} alternatives ranked by TheSynLab Trust Score and Integration Score with per-seat annual TCO.`,
-            url: `${SITE_URL}${altRoute}`,
-          },
-          breadcrumbSchema([
-            { name: "TheSynLab", item: `${SITE_URL}/` },
-            { name: "Products", item: `${SITE_URL}/products` },
-            { name: product.productName, item: `${SITE_URL}/products/${product.productSlug}` },
-            { name: `${product.productName} Alternatives` },
-          ]),
-        ],
-      });
-    }
+    // /products/:slug/alternatives is not prerendered (nginx → parent PDP 301).
 
     // /products/:a-vs-:b comparison HTML removed — canonical lives at /vs/:a-vs-:b.
   }
@@ -2099,52 +2065,7 @@ ${winner ? `<h2>Quick verdict</h2><p><b>${escapeHtml(winner.name)}</b> ranks #1 
     }
   }
 
-  // ── Alternatives pages (/products/:slug/alternatives) ───────────────────
-  // SEO-soft-404 fix: pages whose alternativeSlugs reference products missing
-  // from the static catalog previously rendered an (almost) empty list — e.g.
-  // 1Password, Grammarly, Stripe (~230 chars of body = classic soft 404).
-  // Now falls back to the AI-tools catalog and always ships substantial content.
-  const prodAltMatch = route.match(/^\/products\/([^/]+)\/alternatives$/);
-  if (prodAltMatch) {
-    const product = STATIC_PRODUCTS.find((p) => p.productSlug === normalizeUrlSlug(prodAltMatch[1]));
-    if (product && product.alternativeSlugs.length > 0) {
-      const altLinkFor = (slug: string) => catalogCanonicalPath(slug);
-      const altNameFor = (slug: string) =>
-        STATIC_PRODUCTS.find((p) => p.productSlug === slug)?.productName ??
-        saasTools.find((t) => t.slug === slug)?.name ??
-        slug;
-      const prodAltItems = product.alternativeSlugs.map((a, i) => {
-        const altProd = STATIC_PRODUCTS.find((p) => p.productSlug === a);
-        const name = escapeHtml(altNameFor(a));
-        const scoreLine = altProd
-          ? `Trust ${altProd.trustScore}/10 · Integration ${altProd.integrationScore}/10 · $${altProd.estimatedTco}/yr · `
-          : "";
-        const blurb = escapeHtml(
-          altProd?.description ?? saasTools.find((t) => t.slug === a)?.shortDescription ?? ""
-        );
-        return `<li style="margin-bottom:1rem;padding-bottom:1rem;border-bottom:1px solid #e5e7eb">
-<b>${i + 1}. <a href="${altLinkFor(a)}">${name}</a></b><br>
-<span style="color:#666;font-size:.9rem">${scoreLine}${blurb}</span>
-</li>`;
-      }).filter(Boolean).join("");
-      const proItems = product.pros.map((p) => `<li>${escapeHtml(p)}</li>`).join("");
-      const conItems = product.cons.map((c) => `<li>${escapeHtml(c)}</li>`).join("");
-      return `<main style="${MAIN_STYLE}">
-<nav style="${NAV_STYLE}"><a href="/">TheSynLab</a> › <a href="/products">Products</a> › <a href="/products/${product.productSlug}">${escapeHtml(product.productName)}</a> › Alternatives</nav>
-<h1>Best ${escapeHtml(product.productName)} Alternatives (${year})</h1>
-<p>Compare Trust Scores, Integration Scores, and TCO for top alternatives to ${escapeHtml(product.productName)}. Every option below is scored with the same methodology as our full review.</p>
-<h2>Why look for a ${escapeHtml(product.productName)} alternative?</h2>
-<p>${escapeHtml(product.productName)} scores ${product.trustScore}/10 on Trust and ${product.integrationScore}/10 on Integration at roughly $${product.estimatedTco}/${product.priceModel === "year" ? "year" : product.priceModel} per seat. It remains a strong choice — but teams typically switch for pricing at scale, deeper integrations with their existing stack, or stronger privacy guarantees. Match the list below against your priorities before switching.</p>
-<h2>What ${escapeHtml(product.productName)} still does well</h2>
-<ul>${proItems}</ul>
-<h2>Where it falls short</h2>
-<ul>${conItems}</ul>
-<h2>The alternatives, ranked</h2>
-<ul style="list-style:none;padding:0">${prodAltItems}</ul>
-<p><a href="/compare">Use the comparison tool →</a> to compare up to 4 products side-by-side, or read the <a href="/products/${product.productSlug}">full ${escapeHtml(product.productName)} review</a>.</p>
-</main>`;
-    }
-  }
+  // /products/:slug/alternatives — not prerendered (nginx 301 → parent PDP).
 
   // ── Comparison pages (/products/:slug-vs-:slug) ────────────────────────
   // SEO-2.1 fix: this template previously shipped a bare spec table + one-line
