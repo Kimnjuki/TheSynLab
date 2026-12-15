@@ -529,8 +529,9 @@ const staticMetaByRoute: Record<string, { title: string; description: string }> 
     description: "Showcase verified TheSynLab Trust and Integration Scores. Vendor program for SaaS and hardware companies.",
   },
   "/ai/stack-architect": {
-    title: "AI Stack Architect | TheSynLab",
-    description: "Design a personalised software stack with TheSynLab's AI Stack Architect using Trust and Integration Scores.",
+    title: "AI Stack Architect — Personalized SaaS Stack Recommendations | TheSynLab",
+    description:
+      "Get a personalized SaaS stack from TheSynLab AI Stack Architect using Trust Scores, Integration Scores, budget, and role constraints.",
   },
 };
 
@@ -917,7 +918,7 @@ const buildStaticPagesMeta = (): StaticPageMeta[] => {
       const altRoute = `/products/${normalizeUrlSlug(product.productSlug)}/alternatives`;
       const altCount = product.alternativeSlugs.length;
       // Thin templated alts: prerender with noindex (sitemap-excluded) so Google can
-      // still crawl and honor the robots directive. Prefer /tool/:slug/alternatives.
+      // still crawl and honor the robots directive. Dual-catalog alts 301 to /tool/:slug.
       pages.push({
         route: altRoute,
         title: `Top ${altCount} ${product.productName} Alternatives ${year} | TheSynLab`,
@@ -1843,6 +1844,15 @@ ${widgetCards}
 <section><h2>Pros</h2><ul>${li(tool.pros)}</ul></section>
 <section><h2>Cons</h2><ul>${li(tool.cons)}</ul></section>
 <section><h2>Integrations</h2><p>${escapeHtml(tool.integrations.join(", "))}.</p></section>
+<section><h2>Who should choose ${escapeHtml(tool.name)}?</h2>
+<p>${escapeHtml(tool.name)} fits ${escapeHtml((tool.bestFor || []).slice(0, 3).join(", ") || "teams evaluating this category")} when Trust Score ${tool.trustScore}/5 and Integration Score ${tool.integrationScore}/5 match your risk tolerance. Review pricing (${escapeHtml(tool.pricing.startingPrice)}) against alternatives before migrating workflows.</p>
+<p>TheSynLab scores ${escapeHtml(tool.name)} independently of affiliate status. Compare category peers on the <a href="/hub/ai-tools/${tool.category}">${escapeHtml(tool.category.replace(/-/g, " "))} hub</a> and use <a href="/tool/${tool.slug}/alternatives">alternatives to ${escapeHtml(tool.name)}</a> when you need a shortlist.</p>
+</section>
+<section><h2>${escapeHtml(tool.name)} FAQ</h2>
+<p><b>What is ${escapeHtml(tool.name)} best for?</b> ${(tool.bestFor || []).length ? escapeHtml(tool.bestFor.join(", ")) + "." : "See the best-for list above."}</p>
+<p><b>Does ${escapeHtml(tool.name)} have a free plan?</b> ${tool.pricing.hasFree ? "Yes — a free plan or trial is available." : "No free plan is listed; paid plans start at " + escapeHtml(tool.pricing.startingPrice) + "."}</p>
+<p><b>How does TheSynLab score ${escapeHtml(tool.name)}?</b> Trust Score covers privacy, security, and vendor transparency; Integration Score covers APIs, native connectors, and automation support. <a href="/methodology">Read the methodology</a>.</p>
+</section>
 <p><a href="/tool/${tool.slug}/alternatives">Best alternatives to ${escapeHtml(tool.name)} →</a></p>
 </main>`;
     }
@@ -2365,17 +2375,34 @@ ${relatedHtml.slice(0, 6).join("\n")}
     },
     "/ai/stack-architect": {
       name: "AI Stack Architect",
-      summary: "Use TheSynLab\u2019s AI Stack Architect to design a software stack matched to your workflow.",
-      body: "The AI Stack Architect helps you assemble a software stack tailored to your role, team size, and budget using Trust and Integration Scores. Answer a few questions to receive a personalised stack recommendation built from TheSynLab\u2019s lab-tested product data.",
+      summary:
+        "Describe your role, budget, and must-have jobs to get a personalized SaaS and productivity stack grounded in TheSynLab Trust Scores and Integration Scores.",
+      body: "Most teams assemble tools from vendor pages and discover lock-in later. The AI Stack Architect maps constraints to products we already score for trust, integration depth, and ownership cost. State team size, budget, and hard constraints (self-host, SOC 2, Microsoft 365, Google Workspace). When two tools score similarly, lower estimated seat cost and clearer export paths win. After you get a draft stack, validate it in Stack Builder, compare pairs on Compare, and read full reviews before migrating data.",
     },
   };
   const info = infoPage[route];
   if (info) {
+    const stackExtra =
+      route === "/ai/stack-architect"
+        ? `<h2>How to get a useful recommendation</h2>
+<ol>
+<li>State your role and team size.</li>
+<li>Give a monthly or annual software budget.</li>
+<li>Name must-have jobs: docs, CRM, automation, design, meeting notes, or CI/CD.</li>
+<li>Call out hard constraints: privacy, offline, or existing suites.</li>
+</ol>
+<h2>FAQ</h2>
+<p><b>Is it free?</b> Yes — recommendations do not require a paid account.</p>
+<p><b>Do affiliates change picks?</b> No. Editorial Trust Scores drive selection; see our <a href="/disclosure">affiliate disclosure</a>.</p>
+<p><b>Stack Quiz vs Architect?</b> The <a href="/stack-quiz">Stack Quiz</a> is multiple-choice; the Architect accepts free-form tradeoffs.</p>
+<p><a href="/stack-builder">Open Stack Builder →</a> · <a href="/compare">Compare tools →</a> · <a href="/methodology">Scoring methodology →</a></p>`
+        : "";
     return `<main style="${MAIN_STYLE}">
 <nav style="${NAV_STYLE}"><a href="/">TheSynLab</a> › ${escapeHtml(info.name)}</nav>
 <h1>${escapeHtml(info.name)}</h1>
 <p style="line-height:1.7;font-size:1.05rem">${escapeHtml(info.summary)}</p>
 <div style="line-height:1.75;margin-top:1.5rem;max-width:38rem;padding:1.25rem;background:#f8fafc;border-radius:8px">${escapeHtml(info.body)}</div>
+${stackExtra}
 <p style="margin-top:1.5rem"><a href="/about">About TheSynLab →</a> · <a href="/scoring-hub">Scoring methodology →</a> · <a href="/disclosure">Affiliate disclosure →</a></p>
 </main>`;
   }

@@ -11,8 +11,8 @@ export default function StackArchitect() {
   return (
     <div className="min-h-screen flex flex-col">
       <MetaTags
-        title="AI Stack Architect"
-        description="Tell the AI Stack Architect about your role, budget, and goals to get a personalized tool stack recommendation with cost estimates and trust risk ratings."
+        title="AI Stack Architect — Personalized SaaS Stack Recommendations | TheSynLab"
+        description="Get a personalized SaaS and productivity stack recommendation from TheSynLab AI Stack Architect. Describe your role, budget, and goals to receive tool picks with Trust Scores, TCO estimates, and integration risk."
         canonical="/ai/stack-architect"
       />
       <Header />
@@ -28,7 +28,8 @@ export default function StackArchitect() {
               <p className="text-muted-foreground max-w-2xl mt-3">
                 Describe your role, budget, and goals — the AI Stack Architect will
                 recommend a personalized product stack with estimated costs, trust
-                risk levels, and integration complexity.
+                risk levels, and integration complexity grounded in TheSynLab Trust
+                Scores and Integration Scores.
               </p>
             </div>
           </div>
@@ -37,8 +38,76 @@ export default function StackArchitect() {
         <div className="container mx-auto px-4 py-10">
           <div className="grid lg:grid-cols-3 gap-8">
             {/* Chat */}
-            <div className="lg:col-span-2">
+            <div className="lg:col-span-2 space-y-8">
               <StackArchitectChat />
+
+              <section className="prose prose-neutral dark:prose-invert max-w-none">
+                <h2>What the AI Stack Architect optimizes for</h2>
+                <p>
+                  Most teams assemble tools from blog roundups and vendor landing
+                  pages, then discover lock-in, overlapping subscriptions, or weak
+                  integrations months later. The Stack Architect shortens that loop
+                  by mapping your constraints to products TheSynLab already scores
+                  for trust, integration depth, and ownership cost.
+                </p>
+                <p>
+                  Recommendations favor stacks that share authentication, export
+                  paths, and automation surfaces (API, Zapier/Make, native
+                  connectors) so you are not stitching five incompatible systems.
+                  When two tools score similarly on Trust Score, the architect
+                  prefers the lower estimated annual seat cost and clearer exit
+                  path.
+                </p>
+                <h2>How to get a useful recommendation</h2>
+                <ol>
+                  <li>
+                    State your role and team size (solo founder, 5-person product
+                    team, 50-person ops org).
+                  </li>
+                  <li>
+                    Give a monthly or annual software budget, including what you
+                    already pay for.
+                  </li>
+                  <li>
+                    Name must-have jobs: docs, CRM, automation, design, meeting
+                    notes, CI/CD, or smart-home control.
+                  </li>
+                  <li>
+                    Call out hard constraints: self-host only, SOC 2, offline,
+                    Microsoft 365, or Google Workspace.
+                  </li>
+                </ol>
+                <h2>After you get a stack</h2>
+                <p>
+                  Validate picks in the{" "}
+                  <Link to="/stack-builder">Stack Builder</Link>, compare pairs on{" "}
+                  <Link to="/compare">Compare</Link>, and read full Trust Score
+                  write-ups on product and tool review pages. For methodology, see{" "}
+                  <Link to="/methodology">how we score tools</Link> and the{" "}
+                  <Link to="/trust-index">Trust Index</Link>.
+                </p>
+                <h2>FAQ</h2>
+                <h3>Is the AI Stack Architect free?</h3>
+                <p>
+                  Yes. You can describe your needs and receive stack suggestions
+                  without creating a paid account. Saving a stack to My Stack may
+                  require sign-in.
+                </p>
+                <h3>Does affiliate status change recommendations?</h3>
+                <p>
+                  No. Rankings and Trust Scores are editorial. Affiliate links may
+                  appear on review pages, but they do not feed the architect&apos;s
+                  selection logic. See our{" "}
+                  <Link to="/disclosure">affiliate disclosure</Link>.
+                </p>
+                <h3>How is this different from the Stack Quiz?</h3>
+                <p>
+                  The <Link to="/stack-quiz">Stack Quiz</Link> is a guided
+                  multiple-choice flow. The Stack Architect accepts free-form
+                  constraints and can negotiate tradeoffs (budget vs depth vs
+                  privacy) in conversation.
+                </p>
+              </section>
             </div>
 
             {/* Sidebar */}

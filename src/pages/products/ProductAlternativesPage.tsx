@@ -24,9 +24,9 @@ export default function ProductAlternativesPage() {
   const product = STATIC_PRODUCTS.find((p) => p.productSlug === slug);
   const year = new Date().getFullYear();
 
-  // Dual-catalog: prefer /tool/:slug/alternatives when that review is canonical.
+  // Dual-catalog: collapse to the indexable /tool/:slug review (not /alternatives).
   if (slug && prefersToolCanonical(slug)) {
-    return <Navigate to={"/tool/" + slug + "/alternatives"} replace />;
+    return <Navigate to={"/tool/" + slug} replace />;
   }
 
   if (!product || product.alternativeSlugs.length === 0) {
