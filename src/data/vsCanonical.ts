@@ -92,6 +92,8 @@ const PRODUCT_VS_FALLBACKS: Record<string, string> = {
   "tactiq-vs-airtable": "/products/airtable",
   "chatgpt-plus-vs-ifttt": "/products/chatgpt-plus",
   "ifttt-vs-chatgpt-plus": "/products/chatgpt-plus",
+  "magical-ai-vs-clickup": "/products/clickup",
+  "clickup-vs-magical-ai": "/products/clickup",
   "github-vs-bitbucket": "/products/github",
   "github-vs-gitlab": "/products/github",
   "github-vs-sourcehut": "/products/github",

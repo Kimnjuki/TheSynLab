@@ -164,9 +164,12 @@ const LEGACY_URL_REDIRECTS: Record<string, string> = {
 // generation time so an underscored URL is structurally impossible to publish.
 // Dual-catalog: omit /products/:slug (and its alt/vs children) when /tool/:slug
 // is the preferred indexable URL — prevents Google "chose different canonical".
-const indexableProducts = STATIC_PRODUCTS.filter(
-  (p) => !prefersToolCanonical(normalizeUrlSlug(p.productSlug))
-);
+const indexableProducts = STATIC_PRODUCTS.filter((p) => {
+  const slug = normalizeUrlSlug(p.productSlug);
+  // Dual-catalog overlaps + ghost aliases must not prerender (nginx 301s them;
+  // a homepage soft-shell at these paths makes GSC "redirect" URLs soft-404).
+  return !prefersToolCanonical(slug) && !resolveGhostSlugPath(slug);
+});
 const productRoutes = indexableProducts.map((p) => `/products/${normalizeUrlSlug(p.productSlug)}`);
 const productAltRoutes = indexableProducts
   .filter((p) => p.alternativeSlugs.length > 0)
