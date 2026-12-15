@@ -1,9 +1,10 @@
 # robots.txt for thesynlab.com
-# Last updated: 2026-12-08
+# Last updated: 2026-12-15
 # Synced with vite.config.ts NOINDEX_ROUTES / CANONICAL_ALIASES + GSC coverage export.
 # Paths that nginx 301s to a canonical URL must stay Allow — Disallow prevents
 # Google from discovering the redirect (GSC "Blocked by robots.txt" forever).
-# Embed/widget surfaces stay Disallow; they are intentionally non-indexable.
+# Embed/widget surfaces stay Disallow; they are intentionally non-indexable
+# (GSC "Blocked by robots.txt" on /widget/* is expected and correct).
 
 User-agent: *
 Allow: /
