@@ -133,8 +133,14 @@
         // Prerendered pages already have correct per-route <title>/meta baked in.
         // Only apply fallback on the generic app-shell (default title), so we never
         // clobber the SEO titles/canonicals that the build injected for each route.
-        var defaultTitle = 'TheSynLab \u2013 Tech Reviews, Comparisons & Tool Alternatives';
-        var isShell = !t || t.textContent === defaultTitle;
+        // Treat both current HOME_TITLE and the legacy shell title as "app shell"
+        // so route fallbacks still run. Legacy title still appears in GA4 (~4k views).
+        var shellTitles = {
+          'TheSynLab \u2013 Independent Tech Reviews, Comparisons & Alternatives': 1,
+          'TheSynLab \u2013 Tech Reviews, Comparisons & Tool Alternatives': 1,
+          'TheSynLab — Tech Reviews, Comparisons & Tool Alternatives': 1
+        };
+        var isShell = !t || !!shellTitles[t.textContent || ''];
         if (!isShell) return;
 
         var p = window.location.pathname.replace(/\/+$/, '') || '/';

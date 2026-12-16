@@ -2,16 +2,19 @@ import { Link } from "react-router-dom";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { blogArticles } from "@/data/blogArticles";
-import { GSC_PRIORITY_BLOG_SLUGS } from "@/data/seoMetaOverrides";
+import { GA4_ENGAGED_BLOG_SLUGS, GSC_PRIORITY_BLOG_SLUGS } from "@/data/seoMetaOverrides";
 import { Clock, ArrowRight, Star } from "lucide-react";
 
 const FeaturedComparisons = () => {
-  // Lead with GSC impression winners (positions 5–10, near-zero CTR) so internal
-  // PageRank and homepage relevance reinforce what's already ranking.
-  const prioritySlugs = new Set<string>(GSC_PRIORITY_BLOG_SLUGS);
-  const priority = GSC_PRIORITY_BLOG_SLUGS.map((slug) =>
-    blogArticles.find((a) => a.slug === slug)
-  ).filter((a): a is (typeof blogArticles)[number] => Boolean(a));
+  // Lead with GA4 engaged winners (actual sessions), then GSC impression leaders
+  // that need CTR help. Homepage was ~30k shell views with 2.8% Direct engagement.
+  const orderedSlugs = Array.from(
+    new Set<string>([...GA4_ENGAGED_BLOG_SLUGS, ...GSC_PRIORITY_BLOG_SLUGS])
+  );
+  const prioritySlugs = new Set(orderedSlugs);
+  const priority = orderedSlugs
+    .map((slug) => blogArticles.find((a) => a.slug === slug))
+    .filter((a): a is (typeof blogArticles)[number] => Boolean(a));
   const rest = blogArticles.filter((a) => a.isFeatured && !prioritySlugs.has(a.slug));
   const featured = [...priority, ...rest].slice(0, 6);
 

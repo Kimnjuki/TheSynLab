@@ -217,8 +217,8 @@ const HybridOfficeHub = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <Header />
       <MetaTags title="Hybrid Office Hub — Remote Work Setup Reviews & Guides" description="Build the perfect hybrid office setup. Reviews of standing desks, ergonomic chairs, monitors, and remote work tech." canonical="/hub/hybrid-office" />
+      <Header />
       <main className="container py-8">
         <div className="mb-8">
           <div className="flex items-center gap-3 mb-4">

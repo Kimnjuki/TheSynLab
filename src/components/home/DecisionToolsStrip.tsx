@@ -7,7 +7,8 @@ const tools = [
     title: "Compare Tools",
     desc: "Side-by-side on Trust, Integration, and TCO",
     icon: Scale,
-    href: "/scoring-hub",
+    // GA4: /compare is a top engaged product surface (328 views) — don't bury it under scoring-hub.
+    href: "/compare",
   },
   {
     title: "Decision Studio",

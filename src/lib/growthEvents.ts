@@ -74,6 +74,14 @@ export function alternativeLinkClick(toolSlug: string, placement: string): void 
 /** Comparison engine session started (first product selected or ≥2 loaded from URL). */
 export function comparisonStarted(productCount: number): void {
   emit("engagement", "comparison_started", undefined, productCount);
+  // Recommended event — mark as Key event in GA4 to stop “0 key events” blind spot.
+  trackEvent("engagement", "select_content", "compare", productCount);
+  pushDataLayer({
+    event: "select_content",
+    content_type: "compare",
+    event_category: "engagement",
+    value: productCount,
+  });
 }
 
 /** User touched a filter in the comparison grid. */
@@ -100,9 +108,12 @@ export function stackBuilderCompleted(productCount: number): void {
 
 // ── Capture & utility ──────────────────────────────────────────────────────
 
-/** Newsletter / email capture success. */
+/** Newsletter / email capture success — also fires GA4 recommended `generate_lead`. */
 export function emailSignup(location: string): void {
   emit("lead", "email_signup", location);
+  // Recommended event so it can be marked as a Key event in GA4 Admin.
+  trackEvent("lead", "generate_lead", location);
+  pushDataLayer({ event: "generate_lead", event_category: "lead", event_label: location });
 }
 
 /** Downloadable asset started (reports, PDFs, generated stack files). */

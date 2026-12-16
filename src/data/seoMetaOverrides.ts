@@ -19,6 +19,22 @@ export const GSC_PRIORITY_BLOG_SLUGS = [
   "monitor-buying-guide-productivity",
 ] as const;
 
+/**
+ * GA4 Pages report (2026-11-18 → 2026-12-15): highest non-home engaged titles.
+ * Organic Video engagement rate was 84% while Organic Search was near-zero —
+ * surface these pages on the homepage so Direct/Video landings deepen instead
+ * of bouncing on the shell.
+ */
+export const GA4_ENGAGED_BLOG_SLUGS = [
+  "notion-vs-obsidian-productivity-comparison",
+  "home-assistant-beginners-guide",
+  "home-assistant-vs-homekit-2026-comparison",
+  "matter-protocol-explained-complete-guide",
+  "best-smart-plugs-2026-matter-homekit",
+  "smart-speaker-privacy-comparison",
+  "alexa-vs-google-home-privacy-comparison",
+] as const;
+
 /** Blog slug → CTR-optimized title/description */
 export const BLOG_META_OVERRIDES: Record<string, MetaOverride> = {
   "best-smart-thermostat-2026-energy-savings": {

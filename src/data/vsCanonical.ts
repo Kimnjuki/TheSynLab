@@ -160,7 +160,9 @@ const PRODUCT_VS_FALLBACKS: Record<string, string> = {
   "teams-vs-mattermost": "/vs/slack-vs-teams",
   "grammarly-vs-hemingway": "/vs/prowritingaid-vs-grammarly",
   "discord-vs-guilded": "/vs/slack-vs-discord",
-  "notion-vs-obsidian": "/vs/asana-vs-notion",
+  // Real comparison lives as a lab article — never send Notion/Obsidian demand to Asana.
+  "notion-vs-obsidian": "/blog/notion-vs-obsidian-productivity-comparison",
+  "obsidian-vs-notion": "/blog/notion-vs-obsidian-productivity-comparison",
   "hubspot-vs-zoho": "/products/hubspot",
   "grammarly-vs-prowritingaid": "/vs/prowritingaid-vs-grammarly",
   "shopify-vs-woocommerce": "/products/shopify",
