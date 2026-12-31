@@ -116,7 +116,7 @@ import type * as simulator_getCompatibility from "../simulator/getCompatibility.
 import type * as sitemap from "../sitemap.js";
 import type * as synTokenLedger from "../synTokenLedger.js";
 import type * as tasks from "../tasks.js";
-import type * as tco from "../tco.js";
+import type * as tcoCalculations from "../tcoCalculations.js";
 import type * as tco_energyCost from "../tco/energyCost.js";
 import type * as tco_personalizedTco from "../tco/personalizedTco.js";
 import type * as tools from "../tools.js";
@@ -241,7 +241,7 @@ declare const fullApi: ApiFromModules<{
   sitemap: typeof sitemap;
   synTokenLedger: typeof synTokenLedger;
   tasks: typeof tasks;
-  tco: typeof tco;
+  tcoCalculations: typeof tcoCalculations;
   "tco/energyCost": typeof tco_energyCost;
   "tco/personalizedTco": typeof tco_personalizedTco;
   tools: typeof tools;

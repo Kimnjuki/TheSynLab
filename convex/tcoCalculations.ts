@@ -164,7 +164,7 @@ export const calculateTco = action({
       userId,
     }
   ) => {
-    const pricingData = await ctx.runQuery(api.tco.getMultiProductPricing, {
+    const pricingData = await ctx.runQuery(api.tcoCalculations.getMultiProductPricing, {
       productIds,
     });
 
@@ -270,14 +270,14 @@ export const calculateTco = action({
     // Infinity (Math.min of an empty list) is an invalid Convex value.
     const alternatives =
       productIds.length > 0 && minTco > 0
-        ? await ctx.runQuery(api.tco.getTcoAlternatives, {
+        ? await ctx.runQuery(api.tcoCalculations.getTcoAlternatives, {
             productId: productIds[0],
             maxTco: minTco * 0.9, // 10% cheaper
           })
         : [];
 
     // Save calculation
-    await ctx.runMutation(api.tco.saveTcoCalculation, {
+    await ctx.runMutation(api.tcoCalculations.saveTcoCalculation, {
       sessionId,
       userId,
       productIds,

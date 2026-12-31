@@ -55,8 +55,8 @@ const TcoCalculator = () => {
   const [loading, setLoading] = useState(false);
 
   const allProducts = useQuery(api.products.list, { status: "active" }) ?? [];
-  const calculated = useQuery(api.tco.calculateTco, calcArgs ?? "skip");
-  const saveCalc = useMutation(api.tco.saveTcoCalculation);
+  const calculated = useQuery(api.tcoCalculations.calculateTco, calcArgs ?? "skip");
+  const saveCalc = useMutation(api.tcoCalculations.saveTcoCalculation);
 
   const results = calculated ?? null;
 
