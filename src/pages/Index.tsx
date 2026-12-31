@@ -6,7 +6,6 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import Hero from "@/components/home/Hero";
 import DecisionToolsStrip from "@/components/home/DecisionToolsStrip";
 import CategoryGrid from "@/components/home/CategoryGrid";
-import FeaturedComparisons from "@/components/home/FeaturedComparisons";
 import MethodologySnapshot from "@/components/home/MethodologySnapshot";
 import SocialProof from "@/components/home/SocialProof";
 import TrustDisclosure from "@/components/home/TrustDisclosure";
@@ -14,6 +13,12 @@ import NewsletterCapture from "@/components/home/NewsletterCapture";
 import FinalCTA from "@/components/home/FinalCTA";
 import Footer from "@/components/layout/Footer";
 import { AdSlot } from "@/components/ads/AdSlot";
+
+const FeaturedComparisons = lazyWithRetry(() =>
+  import("@/components/home/FeaturedComparisons").then((m) => ({
+    default: m.default,
+  }))
+);
 
 const ComparisonSandbox = lazyWithRetry(() =>
   import("@/components/home/ComparisonSandbox").then((m) => ({
@@ -75,7 +80,9 @@ const Index = () => {
         />
         <DecisionToolsStrip />
         <CategoryGrid />
-        <FeaturedComparisons />
+        <Suspense fallback={null}>
+          <FeaturedComparisons />
+        </Suspense>
         <MethodologySnapshot />
         <Suspense fallback={null}>
           <ComparisonSandbox />

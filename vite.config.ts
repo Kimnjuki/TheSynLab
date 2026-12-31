@@ -2572,6 +2572,13 @@ const injectGa4Plugin = () => ({
         .trim();
 
       let out = html.replace(/%VITE_GA4_MEASUREMENT_ID%/g, id);
+      // Emit a complete static URL as well as the runtime `gaId` value. Crawlers
+      // that inspect inline script assignments without executing JavaScript must
+      // not infer `gtag/js?id=` with an empty measurement ID.
+      out = out.replace(
+        /s\.src = ['"]https:\/\/www\.googletagmanager\.com\/gtag\/js\?id=['"] \+ encodeURIComponent\(gaId\);/,
+        `s.src = 'https://www.googletagmanager.com/gtag/js?id=${id}';`
+      );
       // Vite htmlEnvHook may already have substituted the (invalid) env value.
       if (raw && raw !== id && out.includes(raw)) {
         out = out.split(raw).join(id);
